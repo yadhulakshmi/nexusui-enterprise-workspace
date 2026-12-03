@@ -1,0 +1,23 @@
+<section class="hero section-space" aria-labelledby="hero-title">
+  <div class="container container--wide stack">
+    <div class="context-actions heading">
+      <h1 id="hero-title" class="type-label">NexusUI · Enterprise Workspace &amp; Project Intelligence</h1>
+      <button nxButton size="sm" variant="ghost" [disabled]="(reduced | async) === true"
+        (click)="networkPausedChange.emit(!networkPaused)">{{ (reduced | async) ? 'Background motion off' : (networkPaused ? 'Resume background motion' : 'Pause background motion') }}</button>
+    </div>
+    <nx-carousel label="Explore the NexusUI platform" presentation="showcase" [slides]="slides" [slideTemplate]="story" [autoplay]="true" [interval]="9500"></nx-carousel>
+    <ng-template #story let-slide>
+      <div class="split">
+        <div class="stack copy">
+          <h2 class="type-display">{{ slide.label }}</h2>
+          <p>{{ slide.description }}</p>
+          <div class="context-actions">
+            <a class="primary" routerLink="/" fragment="demo">Explore the demo</a>
+            <a class="secondary" routerLink="/" [fragment]="slide.section">{{ slide.action }}</a>
+          </div>
+        </div>
+        <app-hero-art [artwork]="slide.id" [description]="slide.alt"></app-hero-art>
+      </div>
+    </ng-template>
+  </div>
+</section>

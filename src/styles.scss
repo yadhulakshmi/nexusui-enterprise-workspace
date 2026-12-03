@@ -1,0 +1,17 @@
+@use 'styles/abstracts/variables';
+@use 'styles/themes/light';
+@use 'styles/themes/dark';
+@use 'styles/themes/material-theme';
+@use 'styles/base/reset';
+@use 'styles/base/typography';
+@use 'styles/base/global';
+@use 'styles/base/semantic';
+@use 'styles/base/form-controls';
+@use 'styles/utilities/spacing';
+@use 'styles/utilities/layout';
+@use 'styles/utilities/accessibility';
+@use 'styles/utilities/animations';
+
+@media print {
+  app-workspace-layout:has(.nx-print-report) :is(app-workspace-header, .workspace-print-hide, footer, .skip) { display:none!important; }
+}

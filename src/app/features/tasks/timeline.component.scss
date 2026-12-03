@@ -1,0 +1,24 @@
+.page { padding-block: var(--space-3) var(--space-8); }
+.panel { min-inline-size: 0; padding: var(--space-2); background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); }
+.scroll { overflow: auto; min-inline-size: 0; }
+.chart { min-inline-size: 55rem; display: grid; grid-template-columns: 13rem 1fr; gap: var(--space-2); }
+.labels { display: grid; gap: 0; }
+.axis,.labels > strong { display: block; block-size: 2rem; position: relative; }
+.axis span,.milestones span { position: absolute; white-space: nowrap; }
+.labels .row { text-align: start; overflow-wrap: anywhere; }
+.row { position: relative; display: flex; align-items: center; block-size: 48px; border-block-end: 1px solid var(--border); overflow: hidden; }
+.bars { position: relative; }
+.bar,.reference,.connections { position: absolute; }
+.connections { inset: 0; inline-size: 100%; block-size: 100%; color: var(--secondary-action-fg); pointer-events: none; z-index: 1; }
+.reference { inset-block: 0; border-inline-start: 2px dashed var(--primary); z-index: 1; pointer-events: none; }
+.bar { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; background: var(--primary-tint); }
+.bar[data-state=completed] { background: var(--surface-hover); }
+.milestones { position: relative; block-size: 1.5rem; color: var(--secondary-action-fg); }
+.outside { color: var(--text-secondary); }
+button,input,select { min-block-size: 2.5rem; max-inline-size: 100%; padding: var(--space-1); background: var(--surface); color: var(--text); border: 1px solid var(--border-control); border-radius: var(--radius-sm); }
+button[aria-pressed=true] { background: var(--primary-tint); }
+label { display: grid; gap: var(--space-1); min-inline-size: 0; }
+a { color: var(--secondary-action-fg); }
+h1,h2,p { margin: 0; overflow-wrap: anywhere; }
+[role=alert] { color: var(--danger-fg); }
+

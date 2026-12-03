@@ -1,0 +1,8 @@
+.feature, .copy { display: grid; gap: var(--space-2); min-inline-size: 0; }
+.feature { gap: var(--space-4); }
+.split { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); align-items: center; }
+.art { color: var(--primary); }
+.art:empty, .action:empty, p:empty { display: none; }
+.split:has(.art:empty) { grid-template-columns: 1fr; }
+p { color: var(--text-secondary); overflow-wrap: anywhere; }
+.action { margin-block-start: var(--space-2); }

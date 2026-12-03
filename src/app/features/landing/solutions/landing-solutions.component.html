@@ -1,0 +1,56 @@
+<section class="band section-space" aria-labelledby="solutions">
+  <div class="container container--wide split">
+    <div class="stack">
+      <p class="type-label accent">Project delivery</p>
+      <h2 class="type-section" id="solutions" tabindex="-1">Plan the work. See what’s ready to ship.</h2>
+      <p>Set the next milestone, keep its owners visible, and see which tasks still need attention before a release.</p>
+      <div class="context-actions"><nx-badge value="completed"></nx-badge><nx-badge value="in-progress"></nx-badge><nx-badge value="on-track"></nx-badge></div>
+      <div class="context-actions">
+        <a routerLink="/" fragment="demo">Explore the project views</a>
+        <a [routerLink]="pages.solutions.route">Explore solutions</a>
+      </div>
+      <img src="assets/landing/delivery.svg" alt="" width="620" height="380" loading="lazy">
+    </div>
+    <div class="stack">
+      <nx-project-card nxReveal="slide-up" [project]="project" (favoriteChange)="favorite($event)" (selected)="selectedProject = $event.title">
+        <span nxAction class="type-caption">Illustrative project</span>
+      </nx-project-card>
+      <p *ngIf="selectedProject" role="status" class="type-small">{{ selectedProject }} milestones appear below.</p>
+      <nx-timeline label="Atlas delivery milestones" [events]="milestones"></nx-timeline>
+    </div>
+  </div>
+</section>
+<section class="container container--wide section-space split team" aria-labelledby="team">
+  <div class="visual stack" nxReveal="fade">
+    <img src="assets/landing/people.svg" alt="Four people connected to a central workspace." width="620" height="380" loading="lazy">
+    <div class="context-actions"><nx-avatar-group [people]="team"></nx-avatar-group><span class="type-small">Atlas rollout team</span></div>
+    <p class="type-caption">Sample activity · Mira assigned pilot access to Sam.</p>
+  </div>
+  <div class="stack">
+    <p class="type-label accent">Team collaboration</p>
+    <h2 class="type-section" id="team" tabindex="-1">Give each handoff a clear owner</h2>
+    <p>Pair team availability with project priorities, so new commitments reflect the capacity people actually have.</p>
+    <div class="availability stack">
+      <p class="type-label">Sample capacity this week</p>
+      <nx-progress label="Mira allocated capacity" [value]="72" [showLabel]="true"></nx-progress><p class="type-caption">Mira Chen · Available</p>
+      <nx-progress label="Sam allocated capacity" [value]="48" [showLabel]="true"></nx-progress><p class="type-caption">Sam Okafor · Away</p>
+    </div>
+  </div>
+</section>
+<section class="band section-space" aria-labelledby="analytics">
+  <div class="container container--wide stack">
+    <div class="split">
+      <div class="stack">
+        <p class="type-label accent">Analytics and reporting</p>
+        <h2 class="type-section" id="analytics" tabindex="-1">Find the signals behind delivery</h2>
+        <p>Compare completion and workload, and use changes in the trend to decide where a team should follow up.</p>
+        <p class="type-caption">Illustrative reporting data only.</p>
+      </div>
+      <div class="summary">
+        <nx-kpi-card label="Milestones delivered" [value]="12" trend="up" [change]="9"></nx-kpi-card>
+        <div class="ring"><nx-progress shape="circular" [value]="92" [showLabel]="true" label="On-time completion"></nx-progress><p class="type-caption">On-time completion</p></div>
+      </div>
+    </div>
+    <div class="responsive-grid"><app-landing-report nxReveal="slide-up"></app-landing-report><app-landing-report nxReveal="slide-up" [revealDelay]="70" kind="volume"></app-landing-report></div>
+  </div>
+</section>

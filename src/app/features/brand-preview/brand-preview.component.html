@@ -1,0 +1,74 @@
+<main>
+  <section class="section-space intro">
+    <div class="container container--reading fade-in">
+      <p class="type-label highlight">NexusUI design foundations</p>
+      <h1 class="type-display">Connect. Collaborate.<br> <span class="highlight">Deliver.</span></h1>
+      <p class="summary">The visual foundation for enterprise workspaces and project intelligence.</p>
+    </div>
+  </section>
+
+  <div class="container container--wide section-space stack preview">
+    <section class="panel" aria-labelledby="palette-title">
+      <h2 id="palette-title" class="type-section">Brand palette</h2>
+      <ul class="responsive-grid swatches">
+        <li *ngFor="let swatch of swatches">
+          <span class="swatch" [style.background-color]="'var(--brand-' + swatch.name.toLowerCase() + ')'" aria-hidden="true"></span>
+          <strong>{{ swatch.name }}</strong>
+          <code>{{ swatch.hex }}</code>
+        </li>
+      </ul>
+    </section>
+
+    <div class="responsive-grid examples">
+      <section class="panel" aria-labelledby="type-title">
+        <h2 id="type-title" class="type-section">Typography</h2>
+        <div class="stack specimen">
+          <p class="type-page">Workspace overview</p>
+          <p class="type-subheading">Project performance</p>
+          <p class="type-card">Delivery activity</p>
+          <p>Review progress across active projects and milestones.</p>
+          <p class="type-caption">Updated today</p>
+        </div>
+        <div class="stack metric"><span class="type-label">Active projects</span><strong class="type-stat">24</strong></div>
+      </section>
+
+      <section class="panel" aria-labelledby="surface-title">
+        <h2 id="surface-title" class="type-section">Surfaces and elevation</h2>
+        <div class="card-flow surfaces">
+          <div class="sample" data-theme="light">
+            <span class="type-label">Light</span>
+            <div class="raised type-small">Raised surface</div>
+          </div>
+          <div class="sample" data-theme="dark">
+            <span class="type-label">Dark</span>
+            <div class="raised type-small">Raised surface</div>
+          </div>
+        </div>
+        <ul class="spacing-list" aria-label="Spacing tokens">
+          <li class="stack specimen" *ngFor="let spacing of spacings">
+            <span class="spacing-bar" [style.inline-size]="'var(--space-' + spacing + ')'" aria-hidden="true"></span>
+            <code>space-{{ spacing }}</code>
+          </li>
+        </ul>
+      </section>
+    </div>
+
+    <section class="panel material" aria-labelledby="material-title">
+      <div>
+        <h2 id="material-title" class="type-section">Material controls</h2>
+        <p class="muted">Open the select to preview overlay colors.</p>
+      </div>
+      <div class="controls" [class.compact]="density === 'compact'">
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-label>Sample layout</mat-label>
+          <mat-select [(value)]="density">
+            <mat-option value="comfortable">Comfortable</mat-option>
+            <mat-option value="compact">Compact</mat-option>
+          </mat-select>
+        </mat-form-field>
+        <button mat-flat-button color="primary" type="button"
+          [disabled]="density === 'comfortable'" (click)="density = 'comfortable'">Reset layout</button>
+      </div>
+    </section>
+  </div>
+</main>

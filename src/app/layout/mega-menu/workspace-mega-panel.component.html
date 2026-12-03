@@ -1,0 +1,31 @@
+<div class="columns" [class.multi]="category.groups.length > 1">
+  <div *ngFor="let group of category.groups" class="group">
+    <details *ngIf="group.collapsible; else regular" #nested (keydown.escape)="closeNested($event, nested)">
+      <summary class="type-label">{{ group.title }}</summary>
+      <ng-container *ngTemplateOutlet="destinations"></ng-container>
+    </details>
+    <ng-template #regular><p class="type-label">{{ group.title }}</p><ng-container *ngTemplateOutlet="destinations"></ng-container></ng-template>
+    <ng-template #destinations>
+      <ul>
+        <li *ngFor="let item of group.destinations">
+          <ng-template #copy>
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path [attr.d]="icons[item.icon]"></path></svg>
+            <span><strong>{{ item.title }}</strong><span class="type-caption description">{{ item.description }}</span></span>
+          </ng-template>
+          <a *ngIf="item.availability === 'available'; else upcoming" class="destination" [routerLink]="item.route"
+            routerLinkActive="current" ariaCurrentWhenActive="page" [routerLinkActiveOptions]="currentMatch"
+            (click)="navigated.emit()"><ng-container *ngTemplateOutlet="copy"></ng-container></a>
+          <ng-template #upcoming>
+            <div class="destination"><ng-container *ngTemplateOutlet="copy"></ng-container><span class="future type-caption">Upcoming</span></div>
+          </ng-template>
+        </li>
+      </ul>
+    </ng-template>
+  </div>
+  <aside class="featured">
+    <img *ngIf="open" [src]="category.featured.image" width="320" height="180" alt="" loading="lazy">
+    <p class="type-label">{{ category.featured.title }}</p>
+    <p class="type-small">{{ category.featured.description }}</p>
+  </aside>
+</div>

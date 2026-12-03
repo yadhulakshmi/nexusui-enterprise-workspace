@@ -1,0 +1,95 @@
+<div *ngIf="model$ | async as model; else loading" class="dashboard">
+  <section class="hero">
+    <div class="stack">
+      <nx-workspace-page-header [title]="'Welcome, ' + context.profile.name"
+        [description]="context.configuration.workspace.name + ' · ' + context.role" accent="Executive overview">
+        <a nxAction class="primary" [routerLink]="overviewPath" fragment="delivery">Review delivery</a>
+        <a nxAction routerLink="/onboarding/complete">Review setup</a>
+      </nx-workspace-page-header>
+      <p>{{ model.metrics.projects.active }} active projects · {{ model.metrics.tasks.overdue }} overdue open tasks</p>
+      <p class="type-caption">Shared synthetic demo data · Snapshot {{ model.asOf | date:'MMM d, y':'UTC' }} UTC</p>
+    </div>
+    <img src="assets/workspace/executive-signal.svg" width="460" height="240" alt="">
+  </section>
+
+  <nav class="context-actions section-nav" aria-label="Dashboard sections">
+    <ng-container *ngFor="let section of sections">
+      <a *ngIf="section.id !== 'financials' || showFinancials" [routerLink]="overviewPath" [fragment]="section.id">{{ section.title }}</a>
+    </ng-container>
+  </nav>
+
+  <nx-dashboard-filter-panel [data]="model.data" [scope]="model.scope" [identity]="context.profile.email" [role]="context.profile.role"
+    (scopeChange)="setScope($event)"></nx-dashboard-filter-panel>
+  <p role="status">{{ model.metrics.projects.total }} matching projects · {{ model.metrics.tasks.total }} matching tasks ·
+    {{ model.departmentCount }} departments in scope.
+    <ng-container *ngIf="!model.data.projects.length && !model.data.tasks.length">No source records are available.</ng-container>
+    <ng-container *ngIf="model.data.projects.length && !model.metrics.projects.total">No projects match. Review the portfolio filters.</ng-container>
+    <ng-container *ngIf="model.metrics.projects.total && model.data.tasks.length && !model.metrics.tasks.total">No tasks match. Review task or member filters.</ng-container>
+  </p>
+
+  <section class="stack" aria-labelledby="dashboard-heading">
+    <h2 id="dashboard-heading" class="type-section">Portfolio at a glance</h2>
+    <div class="metrics">
+      <article><h3>Active projects</h3><strong>{{ model.metrics.projects.active }}</strong><p>{{ model.metrics.projects.total }} across the portfolio</p></article>
+      <article><h3>Task completion</h3><strong>{{ model.metrics.tasks.total ? model.metrics.tasks.completionRate + '%' : '—' }}</strong><p>{{ model.metrics.tasks.completed }} of {{ model.metrics.tasks.total }} tasks</p>
+        <nx-executive-sparkline [values]="model.weekly"></nx-executive-sparkline></article>
+      <article><h3>Overdue tasks</h3><strong>{{ model.metrics.tasks.overdue }}</strong><p>Open and due before the UTC snapshot day</p></article>
+      <article><h3>Projects at risk</h3><strong>{{ model.metrics.projects.health['at-risk'] }}</strong><p>{{ model.metrics.projects.health.delayed }} also marked delayed</p></article>
+      <article><h3>Upcoming milestones</h3><strong>{{ model.metrics.upcomingMilestones }}</strong><p>Open targets through the next 30 calendar days</p></article>
+      <article *ngIf="showFinancials"><h3>Budget utilization</h3><strong>{{ model.finance.utilization === null ? '—' : model.finance.utilization + '%' }}</strong>
+        <p>Actual cost divided by allocated budget</p></article>
+    </div>
+  </section>
+
+  <section class="stack" aria-labelledby="delivery">
+    <div class="context-actions heading">
+      <h2 id="delivery" class="type-section" tabindex="-1">Delivery intelligence</h2>
+      <div role="group" aria-label="Delivery period" class="context-actions">
+        <button *ngFor="let days of periods" type="button" [attr.aria-pressed]="period === days" (click)="period = days">{{ days }} days</button>
+      </div>
+    </div>
+    <ng-container *ngIf="model.periods[period] as selected">
+      <p aria-live="polite">{{ selected.chart.rows.length ? selected.start + ' through ' + selected.end + ' UTC · ' +
+        selected.completed + ' tasks, ' + selected.projects + ' projects and ' + selected.milestones + ' milestones completed.' :
+        'The delivery period and selected history dates do not overlap.' }}</p>
+      <nx-card padding="compact"><nx-enterprise-chart title="Delivery trend"
+        description="Task completions per interval. The period includes the snapshot date."
+        [data]="selected.chart" [empty]="!selected.chart.rows.length || !model.metrics.tasks.total"></nx-enterprise-chart></nx-card>
+    </ng-container>
+  </section>
+
+  <section class="stack" aria-labelledby="portfolio-health">
+    <h2 id="portfolio-health" class="type-section" tabindex="-1">Project health and portfolio mix</h2>
+    <div class="portfolio">
+      <nx-card padding="compact">
+        <nx-enterprise-chart title="Project health" [description]="model.metrics.projects.total + ' projects grouped by schedule health.'"
+          [data]="model.portfolio" [empty]="!model.metrics.projects.total" [height]="230"></nx-enterprise-chart>
+        <ul class="health" aria-label="Project health legend">
+          <li *ngFor="let item of model.health" [attr.data-health]="item.id">{{ item.label }} <strong>{{ item.value }} · {{ item.percent }}%</strong></li>
+        </ul>
+      </nx-card>
+      <div class="stack"><nx-executive-breakdown title="Project status" [rows]="model.status"></nx-executive-breakdown>
+        <nx-executive-breakdown title="Project priority" [rows]="model.projectPriority"></nx-executive-breakdown></div>
+    </div>
+  </section>
+
+  <section class="stack" aria-labelledby="task-intelligence">
+    <h2 id="task-intelligence" class="type-section" tabindex="-1">Task intelligence</h2>
+    <p>{{ model.metrics.tasks.total }} total · {{ model.metrics.tasks.open }} open · {{ model.metrics.tasks.overdue }} overdue ·
+      {{ model.upcomingTasks }} open tasks due from the snapshot day through the next 14 days.</p>
+    <div class="portfolio"><nx-executive-breakdown title="Task status" [rows]="model.taskStatus"></nx-executive-breakdown>
+      <nx-executive-breakdown title="Task priority" [rows]="model.taskPriority"></nx-executive-breakdown></div>
+  </section>
+
+  <nx-executive-projects [model]="model" [showFinancials]="showFinancials"></nx-executive-projects>
+  <nx-executive-departments [model]="model" [showFinancials]="showFinancials"></nx-executive-departments>
+  <details *ngIf="showCapacity && model.data.peopleActivity?.length" class="stack"><summary>Recent people and planning activity</summary>
+    <p *ngFor="let event of model.data.peopleActivity | slice:-8">{{ event.message }} · {{ event.timestamp | date:'medium':'UTC' }} UTC
+      <a *ngIf="event.kind==='timesheet'" routerLink="/workspace/timesheets/approvals">Review timesheets</a>
+      <a *ngIf="event.kind==='allocation' || event.kind==='availability'" routerLink="/workspace/resources">Resource planning</a>
+      <a *ngIf="event.kind==='member'" routerLink="/workspace/team">Team directory</a>
+      <a *ngIf="event.kind==='department'" routerLink="/workspace/departments">Departments</a></p></details>
+  <div *ngIf="showFinancials" class="context-actions"><a routerLink="/workspace/analytics">Explore analytics</a><a routerLink="/workspace/reports">Open reports</a></div>
+  <nx-operational-dashboard [model]="model.operations" [showFinancials]="showFinancials" [showCapacity]="showCapacity"></nx-operational-dashboard>
+</div>
+<ng-template #loading><p class="type-small" role="status">Loading dashboard data…</p></ng-template>

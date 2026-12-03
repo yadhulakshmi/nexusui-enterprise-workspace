@@ -1,0 +1,24 @@
+<nav class="container container--wide menu" aria-label="Workspace navigation"
+  (pointerleave)="pointerLeft($event)" (keydown.escape)="escape($event)" (focusout)="focusLeft($event)">
+  <button #mobileToggle nxButton variant="outline" class="mobile-toggle" size="sm"
+    aria-controls="workspace-categories" [attr.aria-expanded]="mobileOpen"
+    (click)="toggleMobile()">{{ mobileOpen ? 'Close workspace menu' : 'Workspace menu' }}</button>
+  <div id="workspace-categories" class="categories" [class.expanded]="mobileOpen">
+    <div *ngFor="let category of categories" class="category">
+      <button nxButton size="sm" variant="ghost" class="trigger"
+        [class.current-category]="currentCategory === category.id"
+        [id]="'workspace-trigger-' + category.id" [attr.aria-controls]="'workspace-panel-' + category.id"
+        [attr.aria-expanded]="active === category.id" (pointerenter)="pointerEntered($event, category.id)"
+        (click)="toggle(category.id)">
+        {{ category.category }} <span aria-hidden="true">⌄</span>
+      </button>
+      <section class="panel" [class.is-open]="active === category.id" [class.wide]="category.groups.length > 1"
+        [id]="'workspace-panel-' + category.id" [attr.aria-labelledby]="'workspace-trigger-' + category.id"
+        [attr.aria-hidden]="active === category.id ? null : 'true'" [attr.inert]="active === category.id ? null : ''"
+        (pointerenter)="keepOpen()">
+        <app-workspace-mega-panel [category]="category" [open]="active === category.id"
+          (navigated)="navigated()"></app-workspace-mega-panel>
+      </section>
+    </div>
+  </div>
+</nav>

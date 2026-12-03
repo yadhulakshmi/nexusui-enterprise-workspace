@@ -1,0 +1,8 @@
+.top, .reading { display: flex; gap: var(--space-2); align-items: center; justify-content: space-between; flex-wrap: wrap; }
+h3 { color: var(--text-secondary); }
+.reading { margin-block: var(--space-2); }
+.reading p { overflow-wrap: anywhere; }
+.icon, svg { color: var(--primary); }
+.icon:empty { display: none; }
+svg { inline-size: 5rem; max-inline-size: 100%; }
+.trend { color: var(--primary); font-weight: var(--weight-semibold); }

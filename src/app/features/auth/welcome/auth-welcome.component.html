@@ -1,0 +1,17 @@
+<section class="stack" *ngIf="session | async as active">
+  <img src="assets/auth/access-complete.svg" width="120" height="96" alt="">
+  <h1 class="type-page">Welcome, {{ active.profile.name }}</h1>
+  <p>Your demo session is active. Start or resume workspace setup, or view your saved configuration.</p>
+  <dl>
+    <div><dt>Demo role</dt><dd>{{ roles[active.profile.role] }}</dd></div>
+    <div><dt>Session started</dt><dd>{{ active.startedAt | date:'medium' }}</dd></div>
+    <div><dt>Storage preference</dt><dd>{{ active.persistence === 'remembered' ? 'Remember in this browser' : 'This browser tab' }}</dd></div>
+  </dl>
+  <div class="context-actions">
+    <a *ngIf="workspaceSetup?.completed" routerLink="/workspace/overview">Enter workspace</a>
+    <a [routerLink]="workspaceSetup?.completed ? '/onboarding/complete' : '/onboarding'">
+      {{ workspaceSetup?.completed ? 'View workspace summary' : (workspaceSetup?.furthest ? 'Resume setup' : 'Start workspace setup') }}
+    </a>
+    <button nxButton (click)="logout()">Sign out</button><a routerLink="/">Return to website</a>
+  </div>
+</section>

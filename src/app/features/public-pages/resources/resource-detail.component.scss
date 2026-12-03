@@ -1,0 +1,8 @@
+@use '../support-pages' as support;
+@include support.layout;
+.reading { inline-size:min(100%,48rem); margin-inline:auto; --stack-space:var(--space-5); }
+nav { overflow-wrap:anywhere; }
+.reading > section:not(.panel) { max-inline-size:68ch; line-height:1.7; }
+nav[aria-label='Breadcrumb'] { color:var(--text-secondary); }
+nav[aria-label='Article contents'] { border-inline-start:3px solid var(--primary); }
+ol,ul { margin-block:0; }

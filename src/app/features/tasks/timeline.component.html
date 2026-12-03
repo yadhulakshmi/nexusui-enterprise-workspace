@@ -1,0 +1,50 @@
+<article class="container container--wide page stack">
+  <header class="panel stack"><h1 class="type-page">Timeline and Gantt</h1><p>Review task dates, milestones and finish-to-start links. Overlaps are schedule warnings.</p><a [routerLink]="path">Task portfolio</a></header>
+  <div class="context-actions">
+    <label>Project <select #projectPicker (change)="changeProject(projectPicker.value)"><option *ngFor="let item of projects()" [value]="item.id" [selected]="project()?.id === item.id">{{ item.name }}</option></select></label>
+    <button *ngFor="let item of scales" [attr.aria-pressed]="scale() === item && !fitWindow()" (click)="chooseScale(item)">{{ item }} scale</button>
+    <button (click)="navigate(-1)">Earlier</button><button (click)="navigate(1)">Later</button><button (click)="today()">Reference date</button>
+    <button (click)="fit()">Fit schedule</button><button [attr.aria-pressed]="hideChildren()" (click)="hideChildren.set(!hideChildren())">Hide subtasks</button>
+  </div>
+  <p role="status">{{ notice() }}</p>
+  <p *ngIf="!chart().rows.length">No tasks in this project.</p>
+  <div class="scroll panel" tabindex="0" role="region" aria-label="Project timeline with task labels and UTC dates" *ngIf="chart() as model">
+    <div class="chart">
+      <div class="labels stack"><strong>Task</strong><button class="row" *ngFor="let row of model.rows" [attr.aria-pressed]="selectedTask() === row.task.id" (click)="selectedTask.set(row.task.id)">{{ row.task.title }}</button></div>
+      <div class="plot">
+        <div class="axis"><span *ngFor="let tick of model.ticks" [style.left.%]="tick.left">{{ tick.day + 'T00:00:00Z' | date:'MMM d':'UTC' }}</span></div>
+        <div class="bars">
+          <div class="reference" *ngIf="model.reference >= 0" [style.left.%]="model.reference" aria-hidden="true"></div>
+          <div class="row" *ngFor="let row of model.rows"><button *ngIf="row.visible" class="bar" [attr.data-state]="row.task.status"
+            [style.left.%]="row.left" [style.width.%]="row.end-row.left" [attr.aria-label]="row.task.title + ', ' + row.task.start + ' to ' + row.task.due + ' UTC'"
+            (click)="selectedTask.set(row.task.id)">{{ row.task.status | titlecase }}</button><span *ngIf="!row.visible" class="outside">Outside visible dates</span></div>
+          <svg *ngIf="model.edges.length" class="connections" [attr.viewBox]="'0 0 1000 ' + model.rows.length*48" preserveAspectRatio="none" aria-hidden="true">
+            <ng-container *ngFor="let edge of model.edges"><svg:polyline [attr.points]="edge.points" fill="none" stroke="currentColor" stroke-width="2"></svg:polyline>
+              <svg:polygon [attr.points]="edge.arrow" fill="currentColor"></svg:polygon></ng-container>
+          </svg>
+        </div>
+        <div class="milestones" aria-hidden="true"><span *ngFor="let item of model.milestones" [style.left.%]="item.left" [title]="item.title">◆</span></div>
+      </div>
+    </div>
+  </div>
+  <section class="panel stack"><h2 class="type-section">Milestones and reference date</h2><p>Reference date · {{ access.data()?.asOf }} UTC. The vertical line marks this date when visible.</p>
+    <p *ngIf="!milestones().length">No milestones recorded.</p>
+    <ul *ngIf="milestones().length"><li *ngFor="let item of milestones()"><a [routerLink]="['/workspace/projects',item.projectId]" fragment="project-milestones">{{ item.title }}</a> · {{ item.target }} UTC</li></ul>
+  </section>
+  <section class="panel stack" *ngIf="detail() as task"><h2 class="type-section">{{ task.title }}</h2><p>{{ task.start }} – {{ task.due }} UTC · {{ task.status | titlecase }} · {{ task.progress }}% recorded</p>
+    <p *ngIf="blocked(task)">One or more predecessors remain unfinished.</p>
+    <p *ngFor="let predecessor of conflicts(task)">Schedule overlap · {{ predecessor.title }} is due {{ predecessor.due }} UTC.</p>
+    <div class="context-actions"><a [routerLink]="[path,task.id]">Task and dependency details</a><button *ngIf="editable()" (click)="openSchedule(schedule)">Edit schedule</button></div>
+  </section>
+</article>
+<ng-template #schedule><h2 mat-dialog-title>Edit task schedule</h2>
+  <form *ngIf="detail() as task" (submit)="$event.preventDefault(); save(start.value,due.value)">
+    <mat-dialog-content class="stack"><p>{{ task.title }} · Dates use UTC</p>
+      <label>Start <input #start type="date" [value]="task.start" required></label>
+      <label>Due <input #due type="date" [value]="task.due" required></label>
+      <p *ngIf="error()" role="alert">{{ error() }}</p>
+      <mat-dialog-actions><button type="submit">Save schedule</button><button type="button" mat-dialog-close>Cancel</button></mat-dialog-actions>
+    </mat-dialog-content>
+  </form>
+</ng-template>
+

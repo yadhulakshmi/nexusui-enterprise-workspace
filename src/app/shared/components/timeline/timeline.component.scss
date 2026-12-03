@@ -1,0 +1,30 @@
+@use '../../../../styles/abstracts/breakpoints' as bp;
+
+:host { display: block; min-inline-size: 0; }
+ol { display: grid; margin: 0; padding: 0; list-style: none; }
+li { position: relative; display: flex; gap: var(--space-3); align-items: flex-start; padding-block-end: var(--space-4); min-inline-size: 0; }
+li:not(:last-child)::before {
+  content: '';
+  position: absolute;
+  inset-block: 1.75rem 0;
+  inset-inline-start: .875rem;
+  border-inline-start: 1px solid var(--border-control);
+}
+.marker {
+  display: grid;
+  place-items: center;
+  flex: 0 0 1.75rem;
+  block-size: 1.75rem;
+  border-radius: 50%;
+  background: var(--tone-bg);
+  color: var(--tone-fg);
+  font-weight: var(--weight-bold);
+}
+.copy { min-inline-size: 0; overflow-wrap: anywhere; }
+.state { color: var(--text-secondary); font-weight: var(--weight-semibold); }
+.description, button { margin-block-start: var(--space-2); }
+@include bp.up(tablet) {
+  .horizontal { grid-auto-flow: column; grid-auto-columns: minmax(12rem, 1fr); overflow-x: auto; padding: var(--space-1); }
+  .horizontal li { flex-direction: column; padding-inline-end: var(--space-3); }
+  .horizontal li:not(:last-child)::before { inset: .875rem 0 auto 1.75rem; border: 0; border-block-start: 1px solid var(--border-control); }
+}

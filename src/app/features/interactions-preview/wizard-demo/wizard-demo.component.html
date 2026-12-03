@@ -1,0 +1,59 @@
+<section class="container container--wide section-space stack" aria-labelledby="workflow">
+  <nx-heading headingId="workflow" title="Project setup workflow"
+    description="Try a four-step form with a required name and date. The team assignment is optional."></nx-heading>
+
+  <div class="layout">
+    <nx-card>
+      <nx-stepper label="Sample project setup" [linear]="true" (selectionChange)="activeStep = $event.selectedIndex" [steps]="[
+        { id: 'details', label: 'Project', control: details, template: information },
+        { id: 'team', label: 'Team', control: team, optional: true, template: assignment },
+        { id: 'schedule', label: 'Schedule', control: schedule, template: scheduling },
+        { id: 'review', label: 'Review', template: review }
+      ]"></nx-stepper>
+
+      <ng-template #information>
+        <div [formGroup]="details">
+          <nx-field #nameField="nxField" controlId="wizard-name" label="Project name"
+            [required]="true" helper="Enter at least three characters to continue.">
+            <input id="wizard-name" class="field-control" formControlName="name" required
+              [attr.aria-describedby]="nameField.describedBy">
+          </nx-field>
+        </div>
+      </ng-template>
+      <ng-template #assignment>
+        <div [formGroup]="team">
+          <nx-field controlId="wizard-owner" label="Project owner">
+            <select id="wizard-owner" class="field-control" formControlName="owner">
+              <option value="">Choose later</option>
+              <option>Mira Chen</option><option>Sam Okafor</option><option>Alex Rivera</option>
+            </select>
+          </nx-field>
+        </div>
+      </ng-template>
+      <ng-template #scheduling>
+        <div [formGroup]="schedule">
+          <nx-field controlId="wizard-date" label="Target date" [required]="true">
+            <input id="wizard-date" class="field-control" type="date" formControlName="date" required>
+          </nx-field>
+        </div>
+      </ng-template>
+      <ng-template #review>
+        <div class="stack">
+          <h3 class="type-card">Review sample setup</h3>
+          <dl>
+            <dt>Project</dt><dd>{{ details.controls.name.value }}</dd>
+            <dt>Owner</dt><dd>{{ team.controls.owner.value || 'Unassigned' }}</dd>
+            <dt>Target date</dt><dd>{{ schedule.controls.date.value }}</dd>
+          </dl>
+          <div><button nxButton (click)="finish()">Finish demonstration</button></div>
+        </div>
+      </ng-template>
+    </nx-card>
+    <aside class="stack">
+      <img src="assets/interactions/scheduling.svg" width="480" height="300" alt="" loading="lazy">
+      <p class="type-label">Step {{ activeStep + 1 }} of 4</p>
+      <p class="type-small">Use Back to revise earlier choices. The sample setup stays on this page.</p>
+    </aside>
+  </div>
+  <p class="type-small result" role="status">{{ result }}</p>
+</section>

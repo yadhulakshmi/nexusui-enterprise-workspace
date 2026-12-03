@@ -1,0 +1,71 @@
+<article class="container container--reading editor stack">
+  <h1 class="type-page">{{ id ? 'Edit project' : 'Create project' }}</h1>
+  <p *ngIf="id && (!project || project.archived); else wizard">This project is missing or archived. <a [routerLink]="cancelPath">Return to project</a></p>
+  <ng-template #wizard><ng-container *ngIf="data as snapshot">
+    <ol class="steps"><li *ngFor="let item of steps; let index = index" [attr.aria-current]="index === step ? 'step' : null">{{ item }}</li></ol>
+    <p role="status">Step {{ step + 1 }} of {{ steps.length }}</p>
+    <form [formGroup]="form" (ngSubmit)="next()" class="panel stack" novalidate>
+      <h2 #stepHeading tabindex="-1" class="type-section">{{ steps[step] }}</h2>
+      <ng-container [ngSwitch]="step">
+        <ng-container *ngSwitchCase="0">
+          <label>Name <input formControlName="name" maxlength="100" required></label>
+          <label>Project code <input formControlName="code" maxlength="24" placeholder="NX-PORTAL" required></label>
+          <label>Description <textarea formControlName="description" maxlength="1200" rows="4" required></textarea></label>
+        </ng-container>
+        <ng-container *ngSwitchCase="1">
+          <label>Department <select formControlName="departmentId" (change)="changeDepartment()"><option value="">Choose department</option>
+            <option *ngFor="let item of snapshot.departments" [value]="item.id">{{ item.name }}</option></select></label>
+          <label>Project manager <select formControlName="managerId"><option value="">Choose a manager</option>
+            <option *ngFor="let item of managers" [value]="item.id">{{ item.name }}</option></select></label>
+        </ng-container>
+        <ng-container *ngSwitchCase="2">
+          <div class="fields"><label>Start date <input type="date" formControlName="start" required></label>
+            <label>Target date <input type="date" formControlName="target" required></label>
+            <label>Priority <select formControlName="priority"><option *ngFor="let item of priorities" [value]="item">{{ item | titlecase }}</option></select></label>
+            <label>Project health <select formControlName="health"><option *ngFor="let item of health" [value]="item">{{ item | titlecase }}</option></select></label></div>
+        </ng-container>
+        <ng-container *ngSwitchCase="3">
+          <label>Planned budget (fictional USD) <input type="number" step=".01" min="0" formControlName="budget"></label>
+          <p>{{ id ? 'Actual cost stays unchanged when you edit this record.' : 'New projects start with zero actual cost.' }}</p>
+        </ng-container>
+        <ng-container *ngSwitchCase="4">
+          <p>{{ effectiveTeam.length }} selected · The project manager is assigned automatically.</p>
+          <nx-avatar-group [people]="team"></nx-avatar-group>
+          <div class="fields"><label>Find a member <input #find type="search" [value]="search" (input)="search = find.value"></label>
+            <label>Member department <select #memberDept (change)="teamDepartment=memberDept.value"><option value="">All departments</option>
+              <option *ngFor="let item of snapshot.departments" [value]="item.id" [selected]="item.id === teamDepartment">{{ item.name }}</option></select></label></div>
+          <fieldset><legend>Available team members</legend><div class="members">
+            <label class="member" *ngFor="let item of members"><input type="checkbox" [checked]="effectiveTeam.includes(item.id)"
+              [disabled]="item.id === form.controls.managerId.value" (change)="toggleMember(item.id)">{{ item.name }}</label>
+          </div></fieldset>
+        </ng-container>
+        <ng-container *ngSwitchCase="5">
+          <p *ngIf="id">Existing milestones are maintained on the project detail page.</p>
+          <ng-container *ngIf="!id"><p>Initial milestones are optional.</p><div formArrayName="milestones" class="stack">
+            <fieldset *ngFor="let item of form.controls.milestones.controls; let index = index" [formGroupName]="index" class="fields">
+              <legend>Milestone {{ index + 1 }}</legend>
+              <label>Title <input formControlName="title" maxlength="120"></label>
+              <label>Target date <input type="date" formControlName="target"></label>
+              <label>Owner <select formControlName="memberId"><option value="">Choose owner</option>
+                <option *ngFor="let member of team" [value]="member.id">{{ member.name }}</option></select></label>
+              <button type="button" (click)="removeMilestone(index)">Remove milestone</button>
+            </fieldset></div><button type="button" (click)="addMilestone()">Add milestone</button></ng-container>
+        </ng-container>
+        <dl *ngSwitchCase="6">
+          <dt>Project</dt><dd>{{ form.controls.name.value }} · {{ form.controls.code.value }}</dd>
+          <dt>Description</dt><dd>{{ form.controls.description.value }}</dd>
+          <dt>Ownership</dt><dd>{{ team.length }} assigned · Manager selected from the project department</dd>
+          <dt>Schedule</dt><dd>{{ form.controls.start.value }} through {{ form.controls.target.value }} UTC · {{ form.controls.priority.value | titlecase }}</dd>
+          <dt>Budget</dt><dd>{{ form.controls.budget.value | currency:'USD' }}</dd>
+          <dt>Initial milestones</dt><dd>{{ form.controls.milestones.length }}</dd>
+        </dl>
+      </ng-container>
+      <p *ngIf="error" role="alert">{{ error }}</p>
+      <div class="context-actions">
+        <button type="button" [disabled]="step === 0 || saving" (click)="previous()">Previous</button>
+        <button type="submit" [disabled]="saving">{{ step < steps.length - 1 ? 'Next' : id ? 'Save changes' : 'Create project' }}</button>
+        <a [routerLink]="cancelPath">Cancel</a>
+      </div>
+    </form>
+  </ng-container></ng-template>
+</article>

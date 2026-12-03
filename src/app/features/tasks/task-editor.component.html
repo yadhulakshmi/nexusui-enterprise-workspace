@@ -1,0 +1,34 @@
+<article class="container container--reading page stack">
+  <h1 class="type-page">{{ id ? 'Edit task' : 'Create task' }}</h1>
+  <a [routerLink]="id ? [path, id] : [path]">Cancel and return</a>
+  <p *ngIf="invalidProject" role="status">The requested project is unavailable. Choose a current project.</p>
+  <p *ngIf="id && (!task || task.archived || project?.archived || project?.status === 'completed'); else editor">This task is missing or its project must be reopened or restored before editing.</p>
+  <ng-template #editor>
+    <form [formGroup]="form" class="panel stack" (ngSubmit)="save()" novalidate>
+      <label *ngIf="!id">Project <select formControlName="projectId" (change)="changeProject()" required><option value="">Select project</option>
+        <ng-container *ngFor="let item of access.data()?.projects"><option *ngIf="!item.archived && item.status !== 'completed'" [value]="item.id">{{ item.name }}</option></ng-container>
+      </select></label>
+      <p *ngIf="id">{{ project?.name }}</p>
+      <label>Title <input formControlName="title" maxlength="120" required></label>
+      <label>Description <textarea formControlName="description" maxlength="1600" rows="4" required></textarea></label>
+      <div class="grid">
+        <label>Assignee <select formControlName="assigneeId"><option value="">Unassigned</option><option *ngFor="let person of members" [value]="person.id">{{ person.name }}</option></select></label>
+        <label *ngIf="!id">Starting status <select formControlName="status"><option *ngFor="let item of createStatuses" [value]="item">{{ item | titlecase }}</option></select></label>
+        <label>Priority <select formControlName="priority"><option *ngFor="let item of priorities" [value]="item">{{ item | titlecase }}</option></select></label>
+        <label>Start (UTC) <input formControlName="start" type="date" required></label>
+        <label>Due (UTC) <input formControlName="due" type="date" required></label>
+        <label>Estimated hours <input formControlName="estimatedHours" type="number" min="0" max="10000" step="any" required></label>
+        <label>Labels, separated by commas <input formControlName="labels" maxlength="310"></label>
+        <label>Parent task <select formControlName="parentId"><option value="">None</option><option *ngFor="let item of candidates" [value]="item.id">{{ item.title }}</option></select></label>
+      </div>
+      <label *ngIf="!id">Initial checklist, one item per line <textarea formControlName="checklist" rows="3" maxlength="6050"></textarea></label>
+      <details><summary>Finish-to-start predecessors</summary>
+        <div class="grid"><label *ngFor="let item of candidates" class="check"><input #dependency type="checkbox"
+          [checked]="form.controls.dependencyIds.value.includes(item.id)" (change)="predecessor(item.id, dependency.checked)">{{ item.title }}</label></div>
+      </details>
+      <p *ngIf="error" role="alert">{{ error }}</p>
+      <div><button type="submit" [disabled]="saving">Save task</button></div>
+    </form>
+  </ng-template>
+</article>
+

@@ -1,0 +1,68 @@
+<section class="stack" aria-labelledby="milestone-intelligence">
+  <h2 id="milestone-intelligence" class="type-section" tabindex="-1">Milestone timeline</h2>
+  <p>Target-date order. Open milestones with a target before the UTC snapshot are overdue.</p>
+  <p>{{ model.milestoneCounts.total }} total · {{ model.milestoneCounts.completed }} completed ·
+    {{ model.milestoneCounts.upcoming + model.milestoneCounts.overdue }} open
+    ({{ model.milestoneCounts.upcoming }} upcoming, {{ model.milestoneCounts.overdue }} overdue)</p>
+  <div class="context-actions">
+    <label>Milestone project <select #mp (change)="milestoneProject = mp.value; filterMilestones()">
+      <option value="" [selected]="!milestoneProject">All projects</option><option *ngFor="let item of model.projects" [value]="item.id" [selected]="milestoneProject === item.id">{{ item.name }}</option>
+    </select></label>
+    <label>Milestone status <select #ms (change)="milestoneStatus = ms.value; filterMilestones()">
+      <option value="">All statuses</option><option>Completed</option><option>Upcoming</option><option>Overdue</option>
+    </select></label>
+    <label>Target period <select #mt (change)="milestonePeriod = mt.value; filterMilestones()">
+      <option value="">All dates</option><option value="next">Next 30 days including today</option><option value="past">Previous 30 days</option>
+    </select></label>
+  </div>
+  <p role="status">{{ milestones.length }} milestones match</p>
+  <p *ngIf="!milestones.length">No milestones meet these filters.</p>
+  <ol class="timeline">
+    <li *ngFor="let item of milestones | slice:0:milestoneLimit; trackBy: track">
+      <div class="context-actions"><time [attr.datetime]="item.target">{{ item.target | date:'mediumDate':'UTC' }}</time>
+        <span class="tag" [attr.data-status]="item.classification">{{ item.classification }}</span></div>
+      <details><summary><strong>{{ item.title }}</strong> · {{ item.project }}</summary>
+        <p><a [routerLink]="[path, item.projectId]" fragment="project-milestones">Project milestones for {{ item.project }}</a></p>
+        <p>{{ item.priority | titlecase }} project priority · {{ item.progress }}% milestone progress</p>
+        <p *ngIf="item.completed">Completed <time [attr.datetime]="item.completed">{{ item.completed | date:'mediumDate':'UTC' }}</time></p>
+      </details>
+    </li>
+  </ol>
+  <div><button *ngIf="milestones.length > 6" type="button" (click)="milestoneLimit = milestoneLimit === 6 ? milestones.length : 6">
+    {{ milestoneLimit === 6 ? 'Show all milestones' : 'Show fewer milestones' }}</button></div>
+</section>
+
+<section class="stack" aria-labelledby="recent-activity">
+  <h2 id="recent-activity" class="type-section" tabindex="-1">Recent activity</h2>
+  <p>Recorded synthetic activity, newest first. The date and relative age are based on the UTC snapshot.</p>
+  <div class="context-actions">
+    <label>Activity type <select #at (change)="activityType = at.value; filterActivity()">
+      <option value="">All types</option>
+      <ng-container *ngFor="let category of activityCategories"><option *ngIf="category !== 'financial' || showFinancials" [value]="category">{{ category.replace('-', ' ') | titlecase }}</option></ng-container>
+    </select></label>
+    <label>Activity project <select #ap (change)="activityProject = ap.value; filterActivity()">
+      <option value="" [selected]="!activityProject">All projects</option><option *ngFor="let item of model.projects" [value]="item.id" [selected]="activityProject === item.id">{{ item.name }}</option>
+    </select></label>
+    <label>Activity period <select #period (change)="activityPeriod = +period.value; filterActivity()">
+      <option value="7">Last 7 days</option><option value="30" selected>Last 30 days</option><option value="90">Last 90 days</option><option value="0">All recorded dates</option>
+    </select></label>
+    <label>Find an actor <input #actorInput type="search" (input)="actor = actorInput.value; filterActivity()"></label>
+  </div>
+  <p role="status">{{ activities.length }} activities match</p>
+  <p *ngIf="!activities.length">No recorded activity matches these filters.</p>
+  <div class="activity">
+    <section *ngFor="let group of groups" class="group">
+      <h3 class="type-card">{{ group.day | date:'longDate':'UTC' }}</h3>
+      <ul><li *ngFor="let item of group.rows; trackBy: track">
+        <details><summary><strong>{{ item.category.replace('-', ' ') | titlecase }}</strong> · {{ item.task }}</summary>
+          <p>{{ item.description }}</p>
+          <p *ngIf="item.entity.type === 'task'"><a [routerLink]="[tasks,item.entity.id]">Open task {{ item.task }}</a></p>
+          <p *ngIf="item.projectId"><a [routerLink]="[path, item.projectId]">Open {{ item.project }}</a></p>
+          <p>{{ item.actor }} · {{ item.project }} · <time [attr.datetime]="item.timestamp">{{ item.timestamp | date:'shortTime':'UTC' }} UTC</time>
+            · {{ item.age === 0 ? 'Snapshot day' : item.age + ' days before snapshot' }}</p>
+        </details>
+      </li></ul>
+    </section>
+  </div>
+  <div><button *ngIf="activities.length > 6" type="button" (click)="toggleActivity()">{{ activityLimit === 6 ? 'Show all activity' : 'Show less activity' }}</button></div>
+</section>

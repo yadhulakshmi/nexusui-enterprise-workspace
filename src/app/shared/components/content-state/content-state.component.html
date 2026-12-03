@@ -1,0 +1,9 @@
+<div class="state" [class.error]="variant === 'error'">
+  <img [src]="'assets/ui/' + variant + '.svg'" width="144" height="94" alt="">
+  <h3 class="type-card">{{ heading }}</h3>
+  <p class="type-small">{{ description }}</p>
+  <div *ngIf="primaryLabel || secondaryLabel" class="context-actions">
+    <button *ngIf="primaryLabel" nxButton size="sm" (click)="primaryAction.emit()">{{ primaryLabel }}</button>
+    <button *ngIf="secondaryLabel" nxButton size="sm" variant="outline" (click)="secondaryAction.emit()">{{ secondaryLabel }}</button>
+  </div>
+</div>

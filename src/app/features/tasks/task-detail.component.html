@@ -1,0 +1,68 @@
+<article class="container container--wide page stack" *ngIf="model() as vm; else missing">
+  <header class="panel hero stack"><p>{{ vm.task.id }} · {{ vm.task.status | titlecase }} · {{ vm.task.priority | titlecase }} priority <span *ngIf="vm.task.archived">· Archived</span></p>
+    <h1 class="type-page">{{ vm.task.title }}</h1><p>{{ vm.task.description }}</p>
+    <div class="context-actions"><a [routerLink]="path">Task portfolio</a><a [routerLink]="['/workspace/projects',vm.project.id]" fragment="project-tasks">{{ vm.project.name }}</a>
+      <a *ngIf="vm.editable && !vm.task.archived" [routerLink]="[path,vm.task.id,'edit']">Edit task</a></div>
+  </header>
+  <p *ngIf="error" role="alert">{{ error }}</p>
+  <section class="panel stack"><h2 class="type-section">Assignment and schedule</h2>
+    <dl class="grid"><div><dt>Assignee</dt><dd><a *ngIf="vm.task.assigneeId; else unassigned" [routerLink]="['/workspace/team',vm.task.assigneeId]">{{ vm.assignee }}</a><ng-template #unassigned>{{ vm.assignee }}</ng-template></dd></div><div><dt>Start and due (UTC)</dt><dd>{{ vm.task.start }} – {{ vm.task.due }}</dd></div>
+      <div><dt>Estimated hours</dt><dd>{{ vm.task.estimatedHours }}</dd></div><div *ngIf="vm.task.completed"><dt>Completed (UTC)</dt><dd>{{ vm.task.completed }}</dd></div></dl>
+    <nx-progress [value]="vm.task.progress" label="Recorded task progress" [showLabel]="true"></nx-progress>
+    <p *ngIf="vm.task.tags.length">Labels · {{ vm.task.tags.join(', ') }}</p>
+    <div *ngIf="vm.editable" class="context-actions">
+      <ng-container *ngIf="!vm.task.archived"><button *ngFor="let status of transitions[vm.task.status]" (click)="run({type:'task-move',id:vm.task.id,status:status})">Move to {{ status | titlecase }}</button></ng-container>
+      <button (click)="confirm({type:'task-duplicate',id:vm.task.id},'Duplicate task configuration?')">Duplicate</button>
+      <button (click)="confirm({type:vm.task.archived ? 'task-restore' : 'task-archive',id:vm.task.id},vm.task.archived ? 'Restore task?' : 'Archive task?')">{{ vm.task.archived ? 'Restore' : 'Archive' }}</button>
+      <button *ngIf="access.admin()" (click)="confirm({type:'task-delete',id:vm.task.id},'Permanently delete task?')">Delete</button>
+    </div>
+  </section>
+  <section class="panel stack"><h2 class="type-section">Subtasks and dependencies</h2>
+    <p *ngIf="vm.parent">Parent · <a [routerLink]="[path,vm.parent.id]">{{ vm.parent.title }}</a></p>
+    <p *ngIf="!vm.subtasks.length">No subtasks recorded.</p>
+    <ul *ngIf="vm.subtasks.length"><li *ngFor="let item of vm.subtasks"><a [routerLink]="[path,item.id]">{{ item.title }}</a> · {{ item.archived ? 'Archived' : (item.status | titlecase) }} · {{ item.progress }}% recorded</li></ul>
+    <a *ngIf="vm.editable && !vm.task.archived && vm.task.status !== 'completed'" [routerLink]="[path,'new']" [queryParams]="{project:vm.project.id,parent:vm.task.id}">Create subtask</a>
+    <p *ngIf="vm.blockers.length">Unfinished predecessors · {{ vm.blockers.length }}</p>
+    <p *ngIf="vm.conflicts.length">Schedule conflicts · {{ vm.conflicts.length }} predecessors finish after this task starts.</p>
+    <dl class="grid"><div><dt>Predecessors</dt><dd *ngFor="let item of vm.predecessors"><a [routerLink]="[path,item.id]">{{ item.title }}</a> · {{ item.status | titlecase }}</dd><dd *ngIf="!vm.predecessors.length">None</dd></div>
+      <div><dt>Successors</dt><dd *ngFor="let item of vm.successors"><a [routerLink]="[path,item.id]">{{ item.title }}</a></dd><dd *ngIf="!vm.successors.length">None</dd></div></dl>
+  </section>
+  <section class="panel stack" id="task-checklist"><h2 class="type-section">Checklist</h2>
+    <p *ngIf="!vm.task.checklist?.length">No checklist items.</p>
+    <p *ngIf="vm.task.checklist?.length">{{ checklistCount(vm.task) }} of {{ vm.task.checklist?.length }} complete · {{ checklistPercent(vm.task) | percent }}</p>
+    <div *ngFor="let item of vm.task.checklist" class="context-actions">
+      <label class="check"><input #check type="checkbox" [checked]="item.done" [disabled]="!vm.editable || !!vm.task.archived || vm.task.status === 'completed'"
+        (change)="check.checked = run({type:'task-check',id:vm.task.id,itemId:item.id,done:check.checked}) ? check.checked : item.done">{{ item.title }}</label>
+      <details *ngIf="vm.editable && !vm.task.archived && vm.task.status !== 'completed'"><summary>Edit {{ item.title }}</summary>
+        <form class="context-actions" (submit)="$event.preventDefault(); run({type:'task-check',id:vm.task.id,itemId:item.id,title:rename.value})">
+          <label>Item name <input #rename [value]="item.title" maxlength="120" required></label><button>Save item</button>
+        </form>
+      </details>
+      <button *ngIf="vm.editable && !vm.task.archived && vm.task.status !== 'completed'" (click)="confirm({type:'task-check',id:vm.task.id,itemId:item.id,remove:true},'Remove checklist item?')">Remove {{ item.title }}</button>
+    </div>
+    <form *ngIf="vm.editable && !vm.task.archived && vm.task.status !== 'completed'" class="context-actions" (submit)="$event.preventDefault(); run({type:'task-check',id:vm.task.id,title:newItem.value}) && (newItem.value='')">
+      <label>New item <input #newItem maxlength="120" required></label><button>Add item</button></form>
+  </section>
+  <section class="panel stack"><h2 class="type-section">Discussion</h2>
+    <p *ngIf="!vm.task.comments?.length">No local comments.</p>
+    <div *ngFor="let comment of vm.task.comments" class="stack">
+      <p><strong>{{ comment.actor }}</strong> · {{ comment.timestamp | date:'medium':'UTC' }} UTC <span *ngIf="comment.editedAt">· Edited</span></p>
+      <p>{{ comment.text }}</p>
+      <div class="context-actions" *ngIf="vm.editable && !vm.task.archived">
+        <button *ngIf="ownsComment(comment.authorId)" (click)="commentEdit=comment.id">Edit comment</button>
+        <button *ngIf="ownsComment(comment.authorId) || access.admin()" (click)="confirm({type:'task-comment',id:vm.task.id,commentId:comment.id,remove:true},'Remove comment?')">Remove comment</button>
+      </div>
+      <form *ngIf="vm.editable && !vm.task.archived && ownsComment(comment.authorId) && commentEdit === comment.id" class="stack"
+        (submit)="$event.preventDefault(); run({type:'task-comment',id:vm.task.id,commentId:comment.id,text:editText.value}) && (commentEdit='')">
+        <label>Edit local comment <textarea #editText maxlength="1000" required rows="3" [value]="comment.text"></textarea></label>
+        <div class="context-actions"><button>Save comment</button><button type="button" (click)="commentEdit=''">Cancel</button></div>
+      </form>
+    </div>
+    <form *ngIf="vm.editable && !vm.task.archived" class="stack" (submit)="$event.preventDefault(); run({type:'task-comment',id:vm.task.id,text:commentBox.value}) && (commentBox.value='')">
+      <label>Local comment <textarea #commentBox maxlength="1000" required rows="3"></textarea></label><div><button>Post comment</button></div></form>
+  </section>
+  <section class="panel stack"><h2 class="type-section">Activity</h2><p *ngIf="!vm.history.length">No recorded activity.</p>
+    <p *ngFor="let event of vm.history">{{ event.description }} · {{ event.actor }} · {{ event.timestamp | date:'medium':'UTC' }} UTC</p></section>
+</article>
+<ng-template #missing><section class="container page stack"><h1>Task not found</h1><a [routerLink]="path">Return to tasks</a></section></ng-template>
+

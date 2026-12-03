@@ -1,0 +1,8 @@
+@use '../support-pages' as support;
+@include support.layout;
+@include support.controls;
+@include support.search;
+.search-field { flex:1 1 12rem; min-inline-size:0; }
+ul { list-style:none; margin:0; padding:0; }
+.hero { border-inline-start:4px solid var(--primary); background:linear-gradient(120deg,var(--surface) 38%,var(--primary-tint)); }
+[role='status'] { color:var(--secondary-action-fg); font-weight:var(--weight-semibold); }

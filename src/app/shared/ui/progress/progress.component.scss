@@ -1,0 +1,12 @@
+.progress { display: flex; align-items: center; gap: var(--space-2); --thickness: .5rem; --diameter: 4.25rem; }
+[data-size='sm'] { --thickness: .375rem; --diameter: 3.25rem; }
+[data-size='lg'] { --thickness: .75rem; --diameter: 5.25rem; }
+.rail, .rail span { display: block; block-size: var(--thickness); border-radius: 1rem; }
+.rail { flex: 1; overflow: hidden; background: var(--disabled); }
+.rail span { background: var(--tone-fg); transition: inline-size var(--duration-normal) var(--ease-standard); }
+.value { font-size: var(--text-caption); font-variant-numeric: tabular-nums; }
+.circle { display: inline-grid; place-items: center; inline-size: var(--diameter); max-inline-size: 100%; }
+.circle > * { grid-area: 1 / 1; }
+svg { inline-size: 100%; transform: rotate(-90deg); fill: none; stroke-width: 3; }
+.track { stroke: var(--disabled); }
+.arc { stroke: var(--tone-fg); stroke-linecap: round; transition: stroke-dashoffset var(--duration-normal) var(--ease-standard); }

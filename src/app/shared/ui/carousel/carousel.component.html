@@ -1,0 +1,30 @@
+<div role="region" aria-roledescription="carousel" [class.showcase]="presentation === 'showcase'" [attr.aria-label]="label">
+  <ng-container *ngIf="active as slide; else empty">
+    <div *ngIf="slides.length > 1" class="controls context-actions">
+      <button *ngIf="autoplay" nxButton size="sm" variant="ghost" [attr.aria-disabled]="reduced || null"
+        (click)="!reduced && toggleAutoplay()">
+        {{ reduced ? 'Autoplay off (reduced motion)' : (paused ? 'Resume autoplay' : 'Pause autoplay') }}
+      </button>
+      <button nxButton size="sm" variant="outline" [attr.aria-disabled]="!canPrevious"
+        (click)="canPrevious && select(index - 1)">Previous</button>
+      <button nxButton size="sm" variant="outline" [attr.aria-disabled]="!canNext"
+        (click)="canNext && select(index + 1)">Next</button>
+      <div class="pages" role="group" aria-label="Choose slide">
+        <button *ngFor="let item of slides; let position = index; trackBy: trackSlide" type="button"
+          [attr.aria-label]="'Slide ' + (position + 1) + '. ' + item.label"
+          [attr.aria-current]="position === index ? 'true' : null" (click)="select(position)">
+          <span aria-hidden="true">{{ position + 1 }}</span>
+        </button>
+      </div>
+    </div>
+    <div #viewport class="viewport" (pointerdown)="swipeStart($event)" (pointerup)="swipeEnd($event)"
+      (pointercancel)="cancelSwipe()">
+      <div *ngFor="let item of [slide]; trackBy: trackSlide" class="fade-in"
+        role="group" aria-roledescription="slide" [attr.aria-label]="(index + 1) + ' of ' + slides.length + '. ' + item.label">
+        <ng-container *ngTemplateOutlet="slideTemplate; context: { $implicit: item, index: index }"></ng-container>
+      </div>
+    </div>
+  </ng-container>
+  <ng-template #empty><p class="type-caption">No slides available.</p></ng-template>
+  <p class="sr-only" role="status" aria-atomic="true">{{ announcement }}</p>
+</div>

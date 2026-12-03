@@ -1,0 +1,27 @@
+<div class="context-actions">
+  <button #all nxButton size="sm" variant="outline" [attr.aria-pressed]="!unreadOnly" (click)="unreadOnly = false">All</button>
+  <button #unread nxButton size="sm" variant="outline" [attr.aria-pressed]="unreadOnly" (click)="unreadOnly = true">Unread</button>
+  <label class="type-caption">Category
+    <select #categorySelect (change)="category = categorySelect.value">
+      <option *ngFor="let option of categories">{{ option }}</option>
+    </select>
+  </label>
+  <button nxButton size="sm" variant="ghost" (click)="read.emit()">Mark all as read</button>
+</div>
+<p class="type-caption" role="status">
+  {{ visible.length ? visible.length + (visible.length === 1 ? ' notification shown' : ' notifications shown') : 'No notifications match these filters.' }}
+</p>
+<ul class="control-list">
+  <li *ngFor="let notice of visible">
+    <article class="control-item" [class.unread]="!notice.read">
+      <span class="type-caption">{{ notice.category }} · {{ notice.timestamp | date:'medium' }} · {{ notice.read ? 'Read' : 'Unread' }}</span>
+      <strong>{{ notice.title }}</strong>
+      <p class="type-small">{{ notice.description }}</p>
+      <button *ngIf="notice.commandId as commandId" nxButton size="sm" variant="outline"
+        (click)="command.emit(commandId)">{{ commandId==='configuration' ? 'Review saved setup' : 'Open related module' }}</button>
+      <button *ngIf="!notice.read" nxButton size="sm" variant="ghost"
+        [label]="'Mark as read: ' + notice.title"
+        (click)="(unreadOnly ? unread : all).focus(); read.emit(notice.id)">Mark as read</button>
+    </article>
+  </li>
+</ul>

@@ -1,0 +1,12 @@
+:host { display: grid; gap: var(--space-4); }
+.intro, fieldset { --stack-gap: var(--space-3); }
+p { color: var(--text-secondary); }
+a { color: var(--secondary-action-fg); text-underline-offset: .18em; }
+.disclosure, .demo-choice { padding: var(--space-3); border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--primary-tint); }
+.demo-choice { --stack-gap: var(--space-2); }
+fieldset { margin: 0; padding: 0; border: 0; min-inline-size: 0; }
+.check { display: flex; gap: var(--space-2); align-items: flex-start; font-size: var(--text-small); }
+.check input { flex: 0 0 auto; inline-size: 1rem; block-size: 1rem; accent-color: var(--primary); }
+.alternate { justify-content: space-between; }
+.error { color: var(--danger-fg); }
+code { overflow-wrap: anywhere; }

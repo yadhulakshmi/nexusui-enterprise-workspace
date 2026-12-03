@@ -1,0 +1,7 @@
+@use '../../../styles/abstracts/workspace-controls' as controls;
+@include controls.list;
+.context-actions label { display:flex; gap:var(--space-1); align-items:center; }
+[aria-pressed='true'], .unread { border-inline-start-color:var(--brand-primary); }
+@media (prefers-reduced-motion:no-preference) {
+  .control-item { transition:border-color 150ms ease; }
+}

@@ -1,0 +1,80 @@
+<article *ngIf="snapshot() as data" class="container container--wide page stack">
+  <header class="hero"><div class="stack"><h1 class="type-page">Project portfolio</h1>
+    <p>Review project ownership, delivery health, and upcoming milestones across the fictional workspace.</p>
+    <div class="context-actions"><a *ngIf="manage()" class="primary" routerLink="/workspace/projects/new">Create project</a>
+      <a routerLink="/workspace/overview">Executive overview</a></div></div>
+    <img src="assets/workspace/project-portfolio.svg" width="460" height="240" alt="">
+  </header>
+  <div class="context-actions insights" aria-label="Portfolio summary">
+    <button (click)="reset()">{{ summary().total }} current</button><button (click)="set('status','active')">{{ summary().active }} active</button>
+    <button (click)="set('status','completed')">{{ summary().completed }} completed</button>
+    <button (click)="set('health','at-risk')">{{ summary().risk }} at risk</button>
+    <button (click)="reset(); set('archive','archived')">{{ summary().archived }} archived</button><button (click)="nextDeadlines()">{{ summary().due }} project targets within 14 days</button><span>{{ summary().milestones }} open milestones</span>
+  </div>
+  <details open class="panel"><summary>Portfolio filters</summary>
+    <div class="filters">
+      <label>Search projects <input #query type="search" [value]="filter().query" (input)="set('query',query.value)"></label>
+      <label>Department <select #dept [value]="filter().departmentId" (change)="set('departmentId',dept.value)"><option value="">All</option>
+        <option *ngFor="let item of data.departments" [value]="item.id" [selected]="filter().departmentId === item.id">{{ item.name }}</option></select></label>
+      <label>Manager <select #manager (change)="set('managerId',manager.value)"><option value="" [selected]="!filter().managerId">All</option>
+        <option *ngFor="let item of data.members" [value]="item.id" [selected]="filter().managerId === item.id">{{ item.name }}</option></select></label>
+      <label>Status <select #status (change)="set('status',status.value)"><option value="" [selected]="!filter().status">All</option>
+        <option *ngFor="let item of statuses" [value]="item" [selected]="filter().status === item">{{ item | titlecase }}</option></select></label>
+      <label>Health <select #state (change)="set('health',state.value)"><option value="" [selected]="!filter().health">All</option>
+        <option *ngFor="let item of health" [value]="item" [selected]="filter().health === item">{{ item | titlecase }}</option></select></label>
+      <label>Priority <select #priority (change)="set('priority',priority.value)"><option value="" [selected]="!filter().priority">All</option>
+        <option *ngFor="let item of priorities" [value]="item" [selected]="filter().priority === item">{{ item | titlecase }}</option></select></label>
+      <label>Target from <input #from type="date" [value]="filter().from" (change)="set('from',from.value)"></label>
+      <label>Target through <input #through type="date" [value]="filter().through" (change)="set('through',through.value)"></label>
+      <label>Archive <select #archive (change)="set('archive',archive.value)">
+        <option value="current" [selected]="filter().archive === 'current'">Current</option>
+        <option value="archived" [selected]="filter().archive === 'archived'">Archived</option>
+        <option value="all" [selected]="filter().archive === 'all'">All projects</option></select></label>
+    </div>
+    <div class="context-actions"><button *ngFor="let chip of chips()" (click)="resetControl.focus(); clear(chip.key)"
+      [attr.aria-label]="'Remove filter ' + chip.label">{{ chip.label }} ×</button><button #resetControl (click)="reset()">Reset all</button></div>
+  </details>
+  <div class="context-actions"><button [attr.aria-pressed]="view === 'grid'" (click)="viewMode('grid')">Grid</button>
+    <button [attr.aria-pressed]="view === 'table'" (click)="viewMode('table')">Table</button>
+    <label>Sort <select #sorting (change)="sort(sorting.value)"><option *ngFor="let key of sorts" [selected]="order() === key">{{ key }}</option></select></label>
+    <label>Page size <select #size (change)="pageSize.set(+size.value); page.set(0)"><option>8</option><option>16</option><option>32</option></select></label>
+  </div>
+  <p *ngIf="invalidRange()" role="alert">The end of the target range must be on or after its start.</p>
+  <p role="status">{{ result().length }} projects · Sorted by {{ order() }}, {{ descending() ? 'descending' : 'ascending' }}</p>
+  <p *ngIf="message() as notice" role="alert">{{ notice }}</p>
+  <p *ngIf="!result().length">No projects match this view. Change the filters to broaden the results.</p>
+  <div *ngIf="view === 'grid'; else tableView" class="grid">
+    <article *ngFor="let item of visible(); trackBy: trackRecord" class="panel stack">
+      <p class="type-caption">{{ item.project.code }} · {{ item.department }}</p><h2 class="type-card"><a [routerLink]="[path,item.project.id]">{{ item.project.name }}</a></h2>
+      <p>{{ item.project.description }}</p><p>{{ item.project.status | titlecase }} · {{ item.project.health | titlecase }} · {{ item.project.priority | titlecase }} priority</p>
+      <nx-progress [value]="item.project.progress" [label]="item.project.name + ' progress'" [showLabel]="true"></nx-progress>
+      <p>{{ item.manager }} · {{ item.open }} open tasks · {{ item.milestones }} open milestones</p>
+      <p>{{ item.project.start + 'T00:00:00Z' | date:'mediumDate':'UTC' }} – {{ item.project.target + 'T00:00:00Z' | date:'mediumDate':'UTC' }}</p>
+      <p *ngIf="manage()">Budget used: {{ item.project.budget ? ((item.project.actualCost / item.project.budget) | percent) : 'Unavailable' }}</p>
+      <nx-avatar-group [people]="item.team" [maxVisible]="4"></nx-avatar-group>
+      <ng-container *ngTemplateOutlet="actions; context: { $implicit: item.project }"></ng-container>
+    </article>
+  </div>
+  <ng-template #tableView><div class="scroll" role="region" aria-label="Project portfolio table" tabindex="0">
+    <table><thead><tr><th scope="col" *ngFor="let key of sorts" [attr.aria-sort]="order() === key ? (descending() ? 'descending' : 'ascending') : null">
+      <button (click)="sort(key)">{{ key | titlecase }}</button></th><th scope="col">Department / manager</th><th scope="col">Health / priority</th>
+      <th scope="col">Start</th><th scope="col">Open tasks</th><th scope="col" *ngIf="manage()">Budget</th><th scope="col">Actions</th></tr></thead>
+      <tbody><tr *ngFor="let item of visible(); trackBy: trackRecord">
+        <th scope="row"><a [routerLink]="[path,item.project.id]">{{ item.project.name }}</a></th>
+        <td>{{ item.project.code }}</td><td>{{ item.project.target }}</td><td>{{ item.project.progress }}%</td><td>{{ item.project.status | titlecase }}</td>
+        <td>{{ item.department }} / {{ item.manager }}</td><td>{{ item.project.health | titlecase }} / {{ item.project.priority | titlecase }}</td>
+        <td>{{ item.project.start }}</td><td>{{ item.open }}</td><td *ngIf="manage()">{{ item.project.budget | currency:'USD' }}</td>
+        <td><ng-container *ngTemplateOutlet="actions; context: { $implicit: item.project }"></ng-container></td>
+      </tr></tbody>
+    </table>
+  </div></ng-template>
+  <ng-template #actions let-project>
+    <details *ngIf="manage()"><summary>Project actions</summary><div class="context-actions">
+      <a *ngIf="!project.archived" [routerLink]="[path,project.id,'edit']">Edit</a>
+      <button type="button" (click)="duplicate(project.id)">Duplicate</button>
+      <a [routerLink]="[path,project.id]" fragment="project-settings">{{ project.archived ? 'Restore options' : 'Lifecycle settings' }}</a>
+    </div></details>
+  </ng-template>
+  <nav class="context-actions" aria-label="Portfolio pagination"><button [disabled]="currentPage() === 0" (click)="page.set(currentPage()-1)">Previous page</button>
+    <span>Page {{ currentPage()+1 }} of {{ lastPage()+1 }}</span><button [disabled]="currentPage() === lastPage()" (click)="page.set(currentPage()+1)">Next page</button></nav>
+</article>

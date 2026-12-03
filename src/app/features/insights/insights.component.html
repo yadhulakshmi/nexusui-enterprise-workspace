@@ -1,0 +1,65 @@
+<article class="container container--wide page stack" [class.nx-print-report]="reports() && building()">
+  <header class="panel hero insight-hero"><div class="stack"><h1 class="type-page">{{ reports() ? (building() ? 'Report builder' : 'Reports library') : 'Workspace analytics' }}</h1>
+    <p>{{ reports() ? 'Build, save and export reports from the current workspace.' : 'Explore the current project, task, capacity, financial and time records.' }}</p>
+    <nav class="context-actions print-hide" aria-label="Insights navigation">
+      <a *ngIf="reports()" routerLink="/workspace/help/export-reports">Reporting help</a><a routerLink="/workspace/analytics">Analytics</a><a routerLink="/workspace/reports">Reports library</a><a routerLink="/workspace/reports/new">New report</a>
+      <ng-container *ngIf="!reports()"><a *ngFor="let item of subjects" [routerLink]="['/workspace/analytics',item]">{{ names[item] }}</a></ng-container>
+    </nav></div><img *ngIf="!reports()" src="assets/workspace/analytics-signal.svg" width="360" height="172" alt="" class="print-hide"></header>
+  <p *ngIf="error()" role="alert">{{ error() }}</p><p *ngIf="notice()" role="status">{{ notice() }}</p><p *ngIf="library.notice()" role="status">{{ library.notice() }}</p>
+  <ng-container *ngIf="building(); else libraryView">
+    <p *ngIf="missing()">Saved report unavailable. Return to the library or create another report.</p>
+    <ng-container *ngIf="!missing()">
+    <p *ngIf="unavailableFilters()" class="print-hide" role="status">Some saved filters are unavailable. The preview uses the remaining selections.</p>
+    <section class="panel stack print-hide">
+      <h2 class="type-section">Scope and columns</h2>
+      <div class="grid"><label *ngIf="reports()">Report name <input #title [value]="name()" maxlength="100" (input)="name.set(title.value)"></label>
+        <label *ngIf="reports()">Description <input #details [value]="description()" maxlength="500" (input)="description.set(details.value)"></label>
+        <label>Template <select #template (change)="choose(template.value)"><option *ngFor="let item of subjects" [value]="item" [selected]="item===subject()">{{ names[item] }}</option></select></label>
+        <ng-container *ngIf="options() as choices"><label *ngFor="let key of fields">{{ labels[key] }}
+          <select #value (change)="scope(key,value.value)"><option value="" [selected]="!model()?.filter?.[key]">All</option><option *ngFor="let item of choices[key]" [value]="item.id" [selected]="model()?.filter?.[key]===item.id">{{ item.label }}</option></select>
+        </label></ng-container>
+        <label>From UTC <input #from type="date" [value]="model()?.filter?.dates?.start ?? ''"></label><label>Through UTC <input #through type="date" [value]="model()?.filter?.dates?.end ?? ''"></label></div>
+      <div class="context-actions"><button (click)="dates(from.value,through.value)">Apply dates</button><button (click)="period(7)">Last 7 UTC days</button><button (click)="period(30)">Last 30 UTC days</button>
+        <button [attr.aria-pressed]="reverse()" (click)="reverse.set(!reverse());page.set(0)">Reverse sort</button><button (click)="filter.set({});page.set(0);from.value='';through.value=''">Reset filters</button></div>
+      <details *ngIf="reports() && model() as table"><summary>Included columns</summary><label class="check" *ngFor="let col of table.headers"><input #checked type="checkbox" [checked]="selected().includes(col)" (change)="toggle(col,checked.checked)">{{ col }}</label></details>
+      <div class="context-actions" *ngIf="reports()"><button (click)="save()">Save configuration</button><button (click)="output('CSV')">Download CSV</button>
+        <button (click)="output('print')">Print / Save as PDF</button><button *ngIf="savedId()" (click)="duplicate()">Duplicate configuration</button><button *ngIf="savedId()" (click)="remove()">Delete saved report</button></div>
+    </section>
+    <div *ngIf="overview().length" class="grid" aria-label="Enterprise analytics overview"><section class="panel stack" *ngFor="let item of overview()">
+      <h2 class="type-card"><a [routerLink]="['/workspace/analytics',item.subject]">{{ names[item.subject] }}</a></h2>
+      <p *ngFor="let metric of item.metrics">{{ metric.label | titlecase }} · {{ metric.value | number:'1.0-2' }}</p></section></div>
+    <section *ngIf="summary() as metrics" class="panel stack"><h2 class="type-section">{{ names[subject()] }} summary</h2>
+      <dl class="grid"><div *ngFor="let item of metrics.metrics"><dt>{{ item.label | titlecase }}</dt><dd>{{ item.value | number:'1.0-2' }}</dd></div></dl>
+      <div class="context-actions"><span *ngFor="let item of metrics.groups">{{ item.label | titlecase }} · {{ item.value }}</span></div>
+      <details *ngFor="let section of metrics.breakdowns"><summary>{{ section.title }}</summary>
+        <p *ngIf="!section.rows.length">No matching values.</p><ul *ngIf="section.rows.length"><li *ngFor="let row of section.rows">{{ row.label | titlecase }} · {{ row.value | number:'1.0-2' }}</li></ul></details>
+      <div class="context-actions"><button *ngIf="metrics.trend.length" [attr.aria-pressed]="showTrend()" (click)="showTrend.set(!showTrend())">{{ subject()==='timesheets' ? 'Recorded weekly trend' : 'Recorded monthly trend' }}</button>
+        <a *ngIf="model()?.filter?.projectId as project" routerLink="/workspace/tasks" [queryParams]="{project:project}">Open tasks for this project</a></div></section>
+    <nx-enterprise-chart *ngIf="!reports()" [data]="plot()" [title]="names[subject()]" description="The table below contains the filtered records and exact values." [animate]="false" [empty]="!plot().rows.length"></nx-enterprise-chart>
+    <section *ngIf="model() as table" class="panel stack">
+      <h2 class="type-section">{{ reports() ? name() : names[subject()] }}</h2>
+      <p *ngIf="reports() && description()">{{ description() }}</p><p>Reference date {{ table.asOf }} UTC · {{ table.rows.length }} matching records</p>
+      <p *ngIf="table.filter.dates as dates">Date scope {{dates.start}} to {{dates.end}} UTC</p>
+      <p *ngIf="subject()==='resources'">Capacity window {{ table.window.start }} to {{ table.window.end }} UTC.</p>
+      <p *ngIf="exportAt()">Generated {{ exportAt() | date:'medium':'UTC' }} UTC</p>
+      <div class="context-actions"><ng-container *ngIf="options() as choices"><ng-container *ngFor="let key of fields"><span *ngIf="table.filter[key]">{{ labels[key] }} · {{ choiceLabel(choices[key],table.filter[key]) }}</span></ng-container></ng-container>
+        <span *ngFor="let item of totals()">{{ item.label }} · {{ item.value | number:'1.0-2' }}</span></div>
+      <p *ngIf="!table.rows.length">No records match these filters.</p><p *ngIf="!visibleCols().length">Select at least one column.</p>
+      <div *ngIf="table.rows.length && visibleCols().length" class="scroll" tabindex="0" role="region" aria-label="Filtered results">
+        <table><thead><tr><th scope="col" *ngFor="let column of visibleCols()">{{ column.name }}</th></tr></thead>
+          <tbody class="print-hide"><tr *ngFor="let row of rows() | slice:paging().start:paging().end"><td *ngFor="let column of visibleCols()">{{ row[column.index] }}</td></tr></tbody>
+          <tbody *ngIf="reports() && exportAt()" class="print-only"><tr *ngFor="let row of rows()"><td *ngFor="let column of visibleCols()">{{ row[column.index] }}</td></tr></tbody></table></div>
+      <nav class="context-actions print-hide" aria-label="Result pages"><button [disabled]="paging().index===0" (click)="page.set(paging().index-1)">Previous</button>
+        <span>Page {{ paging().index+1 }}</span><button [disabled]="!paging().hasNext" (click)="page.set(paging().index+1)">Next</button></nav>
+    </section>
+    </ng-container>
+  </ng-container>
+  <ng-template #libraryView>
+    <section class="panel stack"><h2 class="type-section">Templates</h2><div class="context-actions"><a *ngFor="let subject of subjects" routerLink="/workspace/reports/new" [queryParams]="{subject:subject}">{{ names[subject] }}</a></div></section>
+    <section class="panel stack"><h2 class="type-section">Saved configurations</h2><label>Find a saved report <input #search type="search" [value]="query()" (input)="query.set(search.value)"></label>
+      <label>Report category <select #c [value]="category()" (change)="category.set(c.value)"><option value="">All templates</option><option *ngFor="let item of subjects" [value]="item">{{names[item]}}</option></select></label>
+      <p *ngIf="!reportsList().length">No saved configurations match.</p><a *ngFor="let item of reportsList()" [routerLink]="['/workspace/reports',item.id]">{{ item.name }} · {{ names[item.subject] }}</a></section>
+    <section class="panel stack"><h2 class="type-section">Report history</h2><p *ngIf="!history().length">No report activity yet.</p>
+      <p *ngFor="let event of history()">{{ event.label }} · {{ event.actor }} · {{ event.at | date:'medium':'UTC' }} UTC</p></section>
+  </ng-template>
+</article>

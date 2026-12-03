@@ -1,0 +1,62 @@
+<details open class="panel">
+  <summary id="dashboard-filters"><strong class="type-card">Dashboard filters</strong> · {{ chips.length }} active</summary>
+  <div class="stack">
+    <p>Project filters set the portfolio. Task and member filters refine related work. Dates narrow delivery history and activity.</p>
+    <div class="controls">
+      <label *ngFor="let key of keys">{{ labels[key] }}
+        <select #choice (change)="set(key, choice.value)">
+          <option value="" [selected]="!scope[key]">All</option>
+          <option *ngFor="let item of options[key]" [value]="item.id" [selected]="scope[key] === item.id">{{ item.label }}</option>
+        </select>
+      </label>
+      <label>Date range
+        <select #mode (change)="selectDates(mode.value)">
+          <option value="" [selected]="!dateMode">All dates</option>
+          <option *ngFor="let days of ['7','30','90']" [value]="days" [selected]="dateMode === days">Last {{ days }} days</option>
+          <option value="custom" [selected]="dateMode === 'custom'">Custom date range</option>
+        </select>
+      </label>
+      <label>Quick view
+        <select #quickSelect (change)="applyQuick(quickSelect.value); quickSelect.value = ''">
+          <option value="">Choose a quick view</option><option *ngFor="let item of quick; let i = index" [value]="i">{{ item.label }}</option>
+        </select>
+      </label>
+    </div>
+    <div *ngIf="dateMode === 'custom'" class="context-actions">
+      <label>Start date <input #begin type="date" [value]="start" [max]="data.asOf" (input)="start = begin.value"
+        [attr.aria-describedby]="dateError ? 'dashboard-date-error' : null" [attr.aria-invalid]="dateError ? 'true' : null"></label>
+      <label>End date <input #finish type="date" [value]="end" [max]="data.asOf" (input)="end = finish.value"
+        [attr.aria-describedby]="dateError ? 'dashboard-date-error' : null" [attr.aria-invalid]="dateError ? 'true' : null"></label>
+      <button type="button" (click)="applyCustom()">Apply dates</button>
+    </div>
+    <p *ngIf="dateError" id="dashboard-date-error" role="alert">{{ dateError }}</p>
+    <div class="context-actions" aria-label="Active filters" role="group">
+      <button *ngFor="let chip of chips" type="button" [attr.aria-label]="'Remove ' + chip.label"
+        (click)="resetButton.focus(); remove(chip.key)">{{ chip.label }} <span aria-hidden="true">×</span></button>
+      <button #resetButton type="button" (click)="reset()">Reset all filters</button>
+    </div>
+    <section class="views stack" aria-labelledby="saved-dashboard-views">
+      <h3 id="saved-dashboard-views" class="type-card">Saved views</h3>
+      <div class="context-actions">
+        <label>Saved view
+          <select #viewSelect (change)="selectView(viewSelect.value)">
+            <option value="" [selected]="!selected">Choose a saved view</option>
+            <option *ngFor="let view of views" [value]="view.name" [selected]="selected === view.name">{{ view.name }}</option>
+          </select>
+        </label>
+        <label>View name <input #viewName type="text" maxlength="40" autocomplete="off" [value]="name" (input)="name = viewName.value"
+          [attr.aria-describedby]="viewError ? 'dashboard-view-error' : null" [attr.aria-invalid]="viewError ? 'true' : null"></label>
+      </div>
+      <div class="context-actions">
+        <button type="button" (click)="save()">Save new view</button>
+        <button type="button" [disabled]="!selected" (click)="applyView()">Apply view</button>
+        <button type="button" [disabled]="!selected" (click)="rename()">Rename view</button>
+        <button type="button" [disabled]="!selected" (click)="update()">Update view</button>
+        <button type="button" [disabled]="!selected" [attr.aria-disabled]="confirming || null" (click)="delete()">Delete view</button>
+      </div>
+      <p *ngIf="viewError" id="dashboard-view-error" role="alert">{{ viewError }}</p>
+      <p class="type-caption">{{ views.length }} of {{ limit }} saved · Stored for this demo identity in this browser</p>
+    </section>
+    <p role="status" class="type-small">{{ notice }}</p>
+  </div>
+</details>

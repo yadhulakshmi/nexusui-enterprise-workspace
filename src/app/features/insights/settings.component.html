@@ -1,0 +1,25 @@
+<article class="container container--wide page stack">
+  <header class="panel hero stack"><h1 class="type-page">Workspace settings</h1><p>Manage this browser’s demo configuration, appearance and data.</p><a routerLink="/workspace/help/storage-and-theme">Settings help</a></header>
+  <p *ngIf="error()" role="alert">{{ error() }}</p><p *ngIf="notice()" role="status">{{ notice() }}</p>
+  <section *ngIf="context() as account" class="panel stack"><h2 class="type-section">Demo account</h2>
+    <p>{{ account.profile.name }} · {{ account.profile.email }} · {{ account.role }}</p>
+    <p>The demo email identifies the browser storage scope.</p><a routerLink="/workspace/my-tasks">Manage fictional work profile</a>
+    <a *ngIf="desk()" [routerLink]="['/workspace/team',desk()]">View selected work profile</a><a routerLink="/onboarding/complete">Review completed setup</a></section>
+  <section *ngIf="admin()" class="panel stack"><h2 class="type-section">Workspace configuration</h2>
+    <form [formGroup]="form" class="stack" (ngSubmit)="saveWorkspace()">
+      <div class="grid"><label>Display name <input formControlName="name" maxlength="60" required></label>
+        <label>Methodology <select formControlName="methodology"><option *ngFor="let item of methods">{{item}}</option></select></label>
+        <label>Workspace accent <select formControlName="identity"><option *ngFor="let item of accents">{{item}}</option></select></label></div>
+      <label>Description <textarea formControlName="description" maxlength="240" rows="3"></textarea></label><div><button>Save workspace settings</button></div></form></section>
+  <section class="panel stack"><h2 class="type-section">Appearance and accessibility</h2>
+    <div class="context-actions"><button *ngFor="let item of themes" [attr.aria-pressed]="theme.preference()===item" (click)="theme.setPreference(item)">{{item | titlecase}}</button></div>
+    <p>Charts and interface motion follow the operating system’s reduced-motion preference.</p></section>
+  <section class="panel stack"><h2 class="type-section">Local notifications</h2>
+    <label *ngFor="let item of ['Workspace','System','Project','Task','Timesheet']" class="check"><input #enabled type="checkbox" [checked]="categories().includes(item)" (change)="category(item,enabled.checked)">{{item}}</label></section>
+  <section class="panel stack"><h2 class="type-section">Local data</h2>
+    <p>Enterprise schema 3 · This demo identity and browser.</p><p *ngIf="data() as value">{{ value.projects.length }} projects · {{ value.tasks.length }} tasks · {{ value.members.length }} members · {{ value.timesheets?.length ?? 0 }} timesheets</p>
+    <div class="context-actions"><button (click)="clear()">Clear view history and preferences</button><button *ngIf="admin()" (click)="export()">Export demo summary</button>
+      <button *ngIf="admin()" (click)="reset()">Reset demo dataset</button></div></section>
+  <section class="panel stack"><h2 class="type-section">About NexusUI</h2><p>An independent enterprise workspace portfolio using a fictional local dataset.</p>
+    <a routerLink="/workspace/help">Help center</a></section>
+</article>

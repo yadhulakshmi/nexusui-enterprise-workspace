@@ -1,0 +1,44 @@
+<article class="container container--wide page">
+  <header class="hero"><div class="stack"><h1 class="type-display">Contact and demo help</h1>
+    <p>This frontend exercise validates a sample enquiry in your browser. It sends no message and opens no support ticket.</p>
+    <p>Use fictional details and keep credentials and sensitive information out of the form.</p></div>
+    <img src="assets/public/contact-draft.svg" width="500" height="280" alt=""></header>
+  <div class="contact-layout">
+    <section class="panel stack" aria-labelledby="contact-form">
+      <h2 id="contact-form" tabindex="-1" class="type-section">Try the enquiry form</h2>
+      <form #enquiry [formGroup]="form" (ngSubmit)="submit(enquiry)" (input)="confirmed = false" (change)="confirmed = false" class="stack" novalidate autocomplete="off">
+        <div *ngFor="let field of fields" class="field">
+          <label [for]="'enquiry-' + field.id">{{ field.label }}</label>
+          <input [id]="'enquiry-' + field.id" [type]="field.type" [formControlName]="field.id" [attr.maxlength]="field.max"
+            [placeholder]="field.example" required [attr.aria-invalid]="invalid(field.id) ? 'true' : null" [attr.aria-describedby]="invalid(field.id) ? field.id + '-error' : null">
+          <p *ngIf="invalid(field.id)" [id]="field.id + '-error'" class="error">{{ errors[field.id] }}</p>
+        </div>
+        <div class="field"><label for="enquiry-category">Enquiry category</label>
+          <select id="enquiry-category" formControlName="category" required [attr.aria-describedby]="invalid('category') ? 'category-help category-error' : 'category-help'"
+            [attr.aria-invalid]="invalid('category') ? 'true' : null">
+            <option value="">Choose a category</option><option *ngFor="let category of categories">{{ category }}</option>
+          </select>
+          <p id="category-help">{{ categoryHelp }}</p>
+          <p *ngIf="invalid('category')" id="category-error" class="error">{{ errors.category }}</p>
+        </div>
+        <div class="field"><label for="enquiry-message">Message</label>
+          <textarea id="enquiry-message" formControlName="message" rows="6" maxlength="1000" required
+            [attr.aria-invalid]="invalid('message') ? 'true' : null" [attr.aria-describedby]="invalid('message') ? 'message-count message-error' : 'message-count'"></textarea>
+          <p id="message-count" class="type-caption">{{ form.controls.message.value.length }} / 1,000 characters</p>
+          <p *ngIf="invalid('message')" id="message-error" class="error">{{ errors.message }}</p>
+        </div>
+        <p *ngIf="submitted && form.invalid" role="alert" class="error">Review the highlighted fields before continuing.</p>
+        <div class="context-actions"><button type="submit" class="primary">Validate sample enquiry</button><button type="button" (click)="reset()">Reset form</button></div>
+        <p *ngIf="confirmed" role="status">Demo validation complete. No message was sent, and the form entries were cleared.</p>
+      </form>
+    </section>
+    <aside class="stack" aria-labelledby="help-options">
+      <h2 id="help-options" class="type-section">Help resources</h2>
+      <div *ngFor="let link of help" class="panel stack"><h3 class="type-card"><a [routerLink]="link.route" [fragment]="link.fragment">{{ link.label }}</a></h3><p>{{ link.description }}</p></div>
+      <nx-accordion>
+        <nx-accordion-panel label="How can I describe technical feedback?">Include the URL, the action you tried, and the behavior you expected. Keep the example fictional.</nx-accordion-panel>
+        <nx-accordion-panel label="Where can I try workspace setup?">Open the public walkthrough first, then sign in to the demo if you want to save a fictional workspace configuration.</nx-accordion-panel>
+      </nx-accordion>
+    </aside>
+  </div>
+</article>

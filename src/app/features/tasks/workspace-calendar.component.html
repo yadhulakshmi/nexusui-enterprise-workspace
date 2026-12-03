@@ -1,0 +1,59 @@
+<article class="container container--wide page stack">
+  <header class="panel stack"><h1 class="type-page">Workspace calendar</h1><p>View project targets, milestones, task dates and locally scheduled events. All dates and times use UTC.</p>
+    <div class="context-actions"><a [routerLink]="path">Task portfolio</a><button *ngIf="access.manage()" (click)="open()">Create custom event</button></div></header>
+  <div class="context-actions">
+    <button *ngFor="let item of views" [attr.aria-pressed]="item === view()" (click)="view.set(item)">{{ item }}</button>
+    <button (click)="navigate(-1)">Previous period</button><button (click)="navigate(1)">Next period</button><button (click)="today()">Reference date</button>
+    <label>Jump to UTC date <input #date type="date" [value]="selected()" (change)="pick(date.value)"></label>
+  </div>
+  <div class="context-actions">
+    <label>Project <select #project (change)="projectId.set(project.value)"><option value="" [selected]="!projectId()">All projects</option>
+      <option *ngFor="let item of projects()" [value]="item.id" [selected]="projectId() === item.id">{{ item.name }}</option></select></label>
+    <label>Category <select #category (change)="kind.set(category.value)"><option value="">All categories</option><option *ngFor="let item of kinds">{{ item }}</option></select></label>
+    <label>Assignee <select #assignee (change)="person.set(assignee.value)"><option value="">All assignees</option>
+      <option *ngFor="let item of access.data()?.members" [value]="item.id">{{ item.name }}</option></select></label>
+  </div>
+  <section class="panel stack" *ngIf="selected() as current">
+    <h2 class="type-section" aria-live="polite">{{ view() === 'Month' ? (current + 'T00:00:00Z' | date:'MMMM y':'UTC') : (current + 'T00:00:00Z' | date:'fullDate':'UTC') }} · {{ view() }} UTC</h2>
+    <table *ngIf="view() === 'Month' || view() === 'Week'" class="calendar">
+      <caption class="sr-only">UTC calendar dates</caption>
+      <thead><tr><th scope="col" class="weekday" *ngFor="let weekday of weekdays">{{ weekday }}</th></tr></thead>
+      <tbody><tr *ngFor="let week of weeks()"><td *ngFor="let cell of week">
+        <button [attr.data-adjacent]="cell.adjacent" [attr.aria-pressed]="cell.day === selected()"
+          [attr.aria-current]="cell.day === access.data()?.asOf ? 'date' : null" [attr.aria-label]="cell.day + ' UTC, ' + cell.count + ' events'"
+          (click)="pick(cell.day)"><strong>{{ cell.label }}</strong><small *ngIf="cell.count">{{ cell.count }}</small></button>
+      </td></tr></tbody>
+    </table>
+  </section>
+  <p *ngIf="notice()" role="status">{{ notice() }}</p><p *ngIf="error()" role="alert">{{ error() }}</p>
+  <section class="panel stack"><h2 class="type-section">{{ view() === 'Week' ? 'Selected week' : view() === 'Agenda' ? 'Next 30 UTC days' : 'Selected UTC day' }} events</h2>
+    <p *ngIf="!visible().length">No events match these filters in the selected period.</p>
+    <ul *ngIf="visible().length"><li *ngFor="let item of visible(); trackBy:track">
+      <button [attr.aria-pressed]="eventId() === item.id" (click)="eventId.set(item.id)">{{ item.title }} · {{ item.kind }} · {{ item.start }} UTC</button>
+    </li></ul>
+  </section>
+  <section class="panel stack" *ngIf="selectedEvent() as item"><h2 class="type-section">{{ item.title }}</h2>
+    <p>{{ item.kind }} · {{ item.start }}<span *ngIf="item.start !== item.end"> – {{ item.end }}</span> UTC</p>
+    <a *ngIf="item.taskId" [routerLink]="[path,item.taskId]">Open task details</a>
+    <a *ngIf="item.taskId && canReschedule(item.taskId)" [routerLink]="[path,item.taskId,'edit']">Reschedule task</a>
+    <a *ngIf="item.projectId && !item.taskId" [routerLink]="['/workspace/projects',item.projectId]" [fragment]="item.fragment">Open {{ item.fragment ? 'project milestones' : 'project' }}</a>
+    <ng-container *ngIf="item.custom as custom">
+      <p>{{ custom.category }} · Created by {{ custom.creator }}</p><p *ngIf="custom.startTime">{{ custom.startTime }} – {{ custom.endTime }} UTC</p><p>{{ custom.description }}</p>
+      <div class="context-actions"><button *ngIf="access.manage()" (click)="open(custom)">Edit custom event</button>
+        <button *ngIf="access.admin()" (click)="remove(custom.id)">Delete custom event</button></div>
+    </ng-container>
+  </section>
+  <section class="panel stack" *ngIf="editor() !== null && access.manage()">
+    <h2 #editorTitle tabindex="-1" class="type-section">{{ editor() ? 'Edit custom event' : 'New custom event' }}</h2>
+    <form [formGroup]="form" class="stack" (ngSubmit)="save()">
+      <label>Title <input formControlName="title" maxlength="100" required></label><label>Description <textarea formControlName="description" maxlength="1000" rows="3"></textarea></label>
+      <div class="context-actions"><label>Start date (UTC) <input type="date" formControlName="start" required></label><label>End date (UTC) <input type="date" formControlName="end" required></label>
+        <label>Start time (UTC) <input type="time" formControlName="startTime"></label><label>End time (UTC) <input type="time" formControlName="endTime"></label></div>
+      <div class="context-actions"><label>Category <select formControlName="category"><option *ngFor="let item of categories">{{ item }}</option></select></label>
+        <label>Related project <select formControlName="projectId"><option value="">None</option><option *ngFor="let item of projects()" [value]="item.id">{{ item.name }}</option></select></label></div>
+      <p>Leave both times empty for an all-day event.</p>
+      <div class="context-actions"><button type="submit">Save event</button><button type="button" (click)="editor.set(null); error.set('')">Cancel</button></div>
+    </form>
+  </section>
+</article>
+

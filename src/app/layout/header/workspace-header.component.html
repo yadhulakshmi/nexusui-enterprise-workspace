@@ -1,0 +1,75 @@
+<header>
+  <div class="container container--wide primary">
+    <a class="brand" [routerLink]="overviewPath" aria-label="NexusUI workspace overview">
+      <img class="brand__light" src="assets/brand/nexusui-logo.svg" alt="" width="172" height="40">
+      <img class="brand__dark" src="assets/brand/nexusui-logo-dark.svg" alt="" width="172" height="40">
+    </a>
+    <div #switcher class="switcher" (keydown.escape)="closeWorkspace(true)">
+      <button #workspaceToggle nxButton size="sm" variant="outline" class="workspace-toggle"
+        aria-controls="workspace-context-panel" [attr.aria-expanded]="workspaceOpen"
+        (click)="toggleWorkspace()">
+        <span class="identity" [attr.data-identity]="context.configuration.workspace.identity" aria-hidden="true"></span>
+        <span class="workspace-name">{{ context.configuration.workspace.name }}</span>
+      </button>
+      <section id="workspace-context-panel" class="popover stack" [hidden]="!workspaceOpen" aria-label="Workspace context">
+        <p class="type-label">{{ context.configuration.workspace.name }}</p>
+        <p class="type-small">{{ context.configuration.workspace.organization }} · {{ context.configuration.workspace.industry }}</p>
+        <p class="type-caption">{{ context.role }} · One workspace for this demo identity</p>
+        <a routerLink="/onboarding/complete" (click)="closeWorkspace(false)">Review workspace configuration</a>
+      </section>
+    </div>
+    <div class="context-actions account">
+      <app-theme-switcher></app-theme-switcher>
+      <button #searchToggle nxButton size="sm" variant="outline" aria-haspopup="dialog"
+        [attr.aria-expanded]="panel === 'search'" [attr.aria-keyshortcuts]="isMac ? 'Meta+K' : 'Control+K'"
+        (click)="openFromTrigger('search', $event)">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="m15 15 5 5"/></svg>
+        Search <kbd aria-hidden="true">{{ isMac ? '⌘ K' : 'Ctrl K' }}</kbd>
+      </button>
+      <button nxButton size="sm" variant="ghost" aria-haspopup="dialog"
+        [attr.aria-expanded]="panel === 'notifications'" [label]="'Notifications, ' + unreadCount + ' unread'"
+        (click)="openFromTrigger('notifications', $event)">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9m-8 12a2 2 0 0 0 4 0"/></svg>
+        <span *ngIf="unreadCount" class="count" aria-hidden="true">{{ unreadCount }}</span>
+      </button>
+      <button nxButton size="sm" variant="ghost" aria-haspopup="dialog" label="Open account menu"
+        [attr.aria-expanded]="panel === 'profile'" (click)="openFromTrigger('profile', $event)">
+        <nx-avatar size="sm" [person]="context.profile"></nx-avatar>
+      </button>
+      <span class="sr-only" aria-live="polite">{{ unreadCount }} unread notifications</span>
+    </div>
+  </div>
+  <app-workspace-mega-menu [role]="context.profile.role" [hoverBlocked]="workspaceOpen || panel !== null"
+    (opened)="closeWorkspace(false)"></app-workspace-mega-menu>
+</header>
+
+<ng-template #panelTemplate>
+  <section *ngIf="panel as activePanel" class="controls">
+    <div mat-dialog-title class="controls-title context-actions">
+      <h2 class="type-card">{{ titles[activePanel] }}</h2>
+      <button nxButton size="sm" variant="ghost" (click)="closePanel()">Close</button>
+    </div>
+    <mat-dialog-content [ngSwitch]="activePanel">
+      <app-workspace-command-palette *ngSwitchCase="'search'" [commands]="commands"
+        [history]="history" [configuration]="configurationSearch"
+        (chosen)="choose($event.command, $event.searched)" (clearHistory)="clearHistory()"></app-workspace-command-palette>
+      <app-workspace-notification-center *ngSwitchCase="'notifications'" [notices]="notices"
+        (read)="markRead($event)" (command)="quickAction($event)"></app-workspace-notification-center>
+      <ng-container *ngSwitchCase="'profile'">
+        <div class="profile-summary context-actions">
+          <nx-avatar size="md" [person]="context.profile"></nx-avatar>
+          <div>
+            <p class="type-label">{{ context.profile.name }}</p>
+            <p class="type-small">{{ context.profile.email }}</p>
+            <p class="type-caption">{{ context.role }} · {{ context.configuration.workspace.name }}</p>
+          </div>
+        </div>
+        <div class="context-actions">
+          <app-theme-switcher></app-theme-switcher>
+          <button nxButton size="sm" variant="outline" (click)="quickAction('configuration')">Review workspace configuration</button>
+          <button nxButton size="sm" variant="ghost" (click)="quickAction('sign-out')">Sign out</button>
+        </div>
+      </ng-container>
+    </mat-dialog-content>
+  </section>
+</ng-template>

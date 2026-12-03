@@ -1,0 +1,14 @@
+@use '../../../../styles/abstracts/breakpoints' as bp;
+.band { background: radial-gradient(ellipse at 30% 48%, var(--network-lavender), transparent 68%); --card-surface: var(--landing-glass); --card-edge: var(--landing-edge); }
+.split { display: grid; gap: var(--space-5); align-items: start; }
+.accent, a { color: var(--secondary-action-fg); }
+p { color: var(--text-secondary); }
+img { inline-size: 100%; block-size: auto; border-radius: var(--radius-md); }
+.visual, .availability, .ring { padding: var(--space-3); border: 1px solid var(--landing-edge); border-radius: var(--radius-md); background: var(--landing-glass); }
+.visual img { box-shadow: var(--elevation-raised); }
+.visual { box-shadow: var(--elevation-low); }
+.availability { --stack-gap: var(--space-1); }
+.summary { display: flex; flex-wrap: wrap; align-items: stretch; gap: var(--space-3); }
+.summary nx-kpi-card { flex: 1 1 10rem; }
+.ring { flex: 1 1 8rem; display: grid; justify-items: center; align-content: center; }
+@include bp.up(tablet) { .split { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

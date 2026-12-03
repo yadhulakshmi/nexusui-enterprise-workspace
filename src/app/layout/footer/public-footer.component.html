@@ -1,0 +1,23 @@
+<footer>
+  <div class="container container--wide section-space">
+    <div class="responsive-grid columns">
+      <div>
+        <a class="brand" routerLink="/" aria-label="NexusUI home">
+          <img class="brand__light" src="assets/brand/nexusui-logo.svg" width="172" height="40" alt="">
+          <img class="brand__dark" src="assets/brand/nexusui-logo-dark.svg" width="172" height="40" alt="">
+        </a>
+        <p>Enterprise workspace and project intelligence.</p>
+      </div>
+      <div *ngFor="let group of groups">
+        <h2 class="type-label">{{ group.label }}</h2>
+        <ul>
+          <li *ngFor="let link of group.links"><a [routerLink]="link.route" [fragment]="link.fragment">{{ link.label }}</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="context-actions legal">
+      <p>© 2026 NexusUI · Independent portfolio demonstration with fictional data</p>
+      <a *ngIf="showPreviews" routerLink="/dev/foundations">Development previews</a>
+    </div>
+  </div>
+</footer>

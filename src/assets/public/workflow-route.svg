@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 400" fill="none">
+<title>Seven-stage workflow path</title>
+<defs><radialGradient id="glow"><stop stop-color="#433682"/><stop offset="1" stop-color="#11182e"/></radialGradient><pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0v32" stroke="#7169ad" opacity=".21"/></pattern></defs>
+<rect width="700" height="400" rx="28" fill="url(#glow)"/><rect width="700" height="400" rx="28" fill="url(#grid)"/>
+<path d="M94 275C150 275 156 119 228 119S300 275 359 275 431 119 493 119 550 275 610 275M94 275h516" stroke="#776acb" stroke-width="12" opacity=".25"/><path d="M94 275C150 275 156 119 228 119S300 275 359 275 431 119 493 119 550 275 610 275M94 275h516" stroke="#85dbef" stroke-width="2" stroke-dasharray="6 9"/>
+<circle cx="94" cy="275" r="26" fill="#23234a" stroke="#a99cf2"/>
+<circle cx="162" cy="188" r="26" fill="#23234a" stroke="#7a70bd"/>
+<circle cx="228" cy="119" r="26" fill="#23234a" stroke="#a99cf2"/>
+<circle cx="295" cy="188" r="26" fill="#23234a" stroke="#7a70bd"/>
+<circle cx="359" cy="275" r="26" fill="#23234a" stroke="#a99cf2"/>
+<circle cx="493" cy="119" r="26" fill="#23234a" stroke="#a99cf2"/>
+<circle cx="610" cy="275" r="26" fill="#23234a" stroke="#7a70bd"/>
+<g stroke="#d5cffb" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M83 275h22m-11-11v22"/><path d="M151 188h22"/><path d="M217 119h22m-11-11v22"/><path d="M284 188h22"/><path d="M348 275h22m-11-11v22"/><path d="M482 119h22m-11-11v22"/><path d="m600 275 8 7 13-16"/></g>
+</svg>

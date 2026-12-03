@@ -1,0 +1,15 @@
+<header #header>
+  <div class="container container--wide bar">
+    <a class="brand" routerLink="/" aria-label="NexusUI website">
+      <img class="brand__light" src="assets/brand/nexusui-logo.svg" width="172" height="40" alt="">
+      <img class="brand__dark" src="assets/brand/nexusui-logo-dark.svg" width="172" height="40" alt="">
+    </a>
+    <app-theme-switcher></app-theme-switcher>
+    <nav class="context-actions" aria-label="Development previews">
+      <a *ngFor="let link of links" [routerLink]="link.path" routerLinkActive="active"
+        [routerLinkActiveOptions]="match" ariaCurrentWhenActive="page">{{ link.label }}</a>
+      <a routerLink="/">Return to website</a>
+    </nav>
+  </div>
+</header>
+<router-outlet></router-outlet>

@@ -1,0 +1,21 @@
+<figure>
+  <figcaption class="type-label">{{ kind === 'trend' ? 'Weekly completion trend' : 'Tasks completed by stage' }}</figcaption>
+  <svg viewBox="0 0 360 150" aria-hidden="true">
+    <path class="grid" d="M22 28h318m-318 36h318m-318 36h318m-318 22h318"/>
+    <ng-container *ngIf="kind === 'trend'; else volume">
+      <path class="area" d="m32 106 55-20 55 9 55-36 55 11 55-37v89H32z"/>
+      <path class="trend" pathLength="1" d="m32 106 55-20 55 9 55-36 55 11 55-37"/>
+      <path class="dots" d="M32 106h.1m55-20h.1m55 9h.1m55-36h.1m55 11h.1m55-37h.1"/>
+      <text x="22" y="145">Week 1</text><text x="304" y="145">Week 6</text>
+    </ng-container>
+    <ng-template #volume>
+      <ng-container *ngFor="let bar of bars">
+        <rect [attr.x]="bar.x" [attr.y]="122 - bar.value * 2" width="29" [attr.height]="bar.value * 2" rx="4"/>
+        <text [attr.x]="bar.x - 2" y="145">{{ bar.label }}</text>
+      </ng-container>
+    </ng-template>
+  </svg>
+  <p class="type-caption">{{ kind === 'trend'
+    ? 'Sample completion increased from 58% in week one to 92% in week six, with two interim dips.'
+    : 'Sample completed tasks: Plan 18, Build 32, Review 24, Ship 38.' }}</p>
+</figure>

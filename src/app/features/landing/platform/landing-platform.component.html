@@ -1,0 +1,42 @@
+<section class="metrics" aria-label="Illustrative platform statistics">
+  <div class="container container--wide">
+    <p class="type-label">A sample workspace at a glance</p>
+    <dl class="responsive-grid">
+      <div *ngFor="let metric of metrics">
+        <dt>{{ metric.label }}</dt>
+        <dd class="type-stat"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
+          <path [attr.d]="metric.mark" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg><nx-animated-number [value]="metric.value" [suffix]="metric.suffix || ''"></nx-animated-number></dd>
+      </div>
+    </dl>
+    <p class="type-caption">Illustrative data only.</p>
+  </div>
+</section>
+<section class="container container--wide section-space split" aria-labelledby="platform">
+  <img src="assets/interactions/workspace.svg" alt="Workspace illustration with project, milestone, and summary panels." width="480" height="300" loading="lazy">
+  <div class="stack">
+    <h2 class="type-section" id="platform" tabindex="-1">One workspace for plans, people, and performance</h2>
+    <p>Start with the work that needs to happen, then connect it to the people carrying it and the outcomes they are accountable for.</p>
+    <ul><li>Keep milestones and daily tasks in context.</li><li>Make ownership and workload visible.</li><li>Review progress without rebuilding the project story.</li></ul>
+    <div class="context-actions">
+      <a [routerLink]="pages.platform.route">Explore the platform</a>
+      <a [routerLink]="pages.features.route">Discover all features</a>
+    </div>
+  </div>
+</section>
+<section class="features section-space" aria-labelledby="features">
+  <div class="container container--wide stack">
+    <h2 class="type-section" id="features" tabindex="-1">Tools for the work between kickoff and delivery</h2>
+    <p>Explore illustrative previews of planned NexusUI capabilities.</p>
+    <div class="responsive-grid bento">
+      <nx-feature-card *ngFor="let feature of features; let index = index" [class.wide]="feature.image"
+        [layout]="feature.image ? 'split' : 'stacked'" [title]="feature.title" [description]="feature.description"
+        nxReveal="slide-up" [revealDelay]="(index % 4) * 55">
+        <div nxGraphic>
+          <img *ngIf="feature.image; else symbol" [src]="'assets/landing/' + feature.image + '.svg'" width="620" height="380" loading="lazy" alt="">
+          <ng-template #symbol><span class="icon">{{ feature.icon }}</span></ng-template>
+        </div>
+      </nx-feature-card>
+    </div>
+  </div>
+</section>

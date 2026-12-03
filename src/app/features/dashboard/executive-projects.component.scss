@@ -1,0 +1,13 @@
+:host { display:grid; gap:var(--space-6); }
+.projects { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,19rem),1fr)); gap:var(--space-3); }
+.card { padding:var(--space-3); min-inline-size:0; border:1px solid var(--border); border-radius:var(--radius-md); background:var(--surface); overflow-wrap:anywhere; }
+.projects .card:first-child { background:linear-gradient(135deg,var(--primary-tint),var(--surface) 70%); }
+.badge { display:inline-flex; padding:.2rem .5rem; border-radius:1rem; color:var(--text-secondary); background:var(--surface-hover); }
+[data-health='on-track'] { color:var(--success-fg); }
+[data-health='at-risk'] { color:var(--warning-fg); }
+[data-health='delayed'] { color:var(--danger-fg); }
+details { border-block-start:1px solid var(--border); padding-block-start:var(--space-2); }
+summary { color:var(--secondary-action-fg); cursor:pointer; min-block-size:2rem; }
+dl { display:grid; grid-template-columns:minmax(0,2fr) minmax(0,3fr); gap:var(--space-2); }
+dd,h2,h3,p { margin:0; }
+.risk-list { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr)); gap:var(--space-2); padding-inline-start:var(--space-3); }

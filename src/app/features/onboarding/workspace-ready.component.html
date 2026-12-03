@@ -1,0 +1,25 @@
+<header class="container section-space top">
+  <a class="brand" routerLink="/" aria-label="NexusUI website">
+    <img class="brand__light" src="assets/brand/nexusui-logo.svg" width="172" height="40" alt="">
+    <img class="brand__dark" src="assets/brand/nexusui-logo-dark.svg" width="172" height="40" alt="">
+  </a>
+</header>
+<main class="container ready stack fade-in">
+  <img class="art" src="assets/onboarding/workspace-ready.svg" width="320" height="180" alt="">
+  <p class="type-label">{{ role }} · {{ identifier }}</p>
+  <h1 class="type-page">Your workspace is ready, {{ profile.name }}</h1>
+  <p><strong>{{ config.workspace.name }}</strong> is saved for this demo identity. Open the workspace overview to review your configuration.</p>
+  <dl class="responsive-grid">
+    <div><dt>Organization</dt><dd>{{ config.workspace.organization }} · {{ config.workspace.industry }}</dd></div>
+    <div><dt>Workspace identity</dt><dd>{{ config.workspace.identity }}<ng-container *ngIf="config.workspace.description"> · {{ config.workspace.description }}</ng-container></dd></div>
+    <div><dt>Team</dt><dd>{{ config.team.size || 'Size not selected' }} · {{ config.team.teammates.length }} fictional teammate entries</dd></div>
+    <div><dt>Project setup</dt><dd>{{ config.methodology }} · {{ config.template }}</dd></div>
+    <div><dt>Preferences</dt><dd>{{ config.preferences.theme | titlecase }} · {{ config.preferences.view }} · {{ config.preferences.dateFormat }} · {{ config.preferences.weekStart }} · {{ config.preferences.notifications ? 'Notifications on' : 'Notifications off' }} · {{ config.preferences.landing || 'Default landing' }}</dd></div>
+  </dl>
+  <div class="context-actions">
+    <a routerLink="/workspace/overview">Enter workspace</a>
+    <a routerLink="/auth/welcome">Demo session details</a>
+    <a routerLink="/">Return to website</a>
+    <button nxButton variant="outline" (click)="logout()">Sign out</button>
+  </div>
+</main>

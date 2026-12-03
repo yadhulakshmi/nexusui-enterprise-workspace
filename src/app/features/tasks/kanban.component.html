@@ -1,0 +1,43 @@
+<article class="container container--wide page stack">
+  <header class="panel stack"><h1 class="type-page">Kanban board</h1><p>Move work between statuses and order cards inside each column. Use the card controls for keyboard movement.</p>
+    <div class="context-actions"><a [routerLink]="path">Task portfolio</a><a *ngIf="access.manage()" [routerLink]="[path,'new']" [queryParams]="{project:project() || null}">Create task</a></div></header>
+  <div class="controls">
+    <label>Department <select #d (change)="department.set(d.value)"><option value="">All departments</option><option *ngFor="let item of access.data()?.departments" [value]="item.id">{{ item.name }}</option></select></label>
+    <label>Project <select #p (change)="selectProject(p.value)"><option value="" [selected]="!project()">All projects</option><option *ngFor="let item of projects()" [value]="item.id" [selected]="project() === item.id">{{ item.name }}</option></select></label>
+    <label>Assignee <select #a (change)="assignee.set(a.value)"><option value="">All assignees</option><option *ngFor="let item of people()" [value]="item.id">{{ item.name }}</option></select></label>
+    <label>Priority <select #r (change)="priority.set(r.value)"><option value="">All priorities</option><option *ngFor="let item of priorities" [value]="item">{{ item | titlecase }}</option></select></label>
+    <label>Swimlanes <select #g (change)="group(g.value)"><option value="none" [selected]="grouping() === 'none'">None</option><option value="assignee" [selected]="grouping() === 'assignee'">Assignee</option><option value="project" [selected]="grouping() === 'project'">Project</option></select></label>
+    <label>Search tasks <input #q type="search" (input)="query.set(q.value)"></label>
+  </div>
+  <p *ngIf="error()" role="alert">{{ error() }}</p><p *ngIf="status()" role="status">{{ status() }}</p>
+  <p *ngIf="!lanes().length">No tasks match the board filters.</p>
+  <section *ngFor="let lane of lanes(); trackBy: trackLane" class="stack"><h2 class="type-section">{{ lane.name }}</h2>
+    <div class="board" tabindex="0" role="region" [attr.aria-label]="lane.name + ' Kanban columns'">
+      <section *ngFor="let column of lane.columns; trackBy: trackColumn" class="panel column" [attr.aria-labelledby]="column.id + '-title'">
+        <h3 class="type-card" [id]="column.id + '-title'">{{ column.status | titlecase }} · {{ column.tasks.length }}</h3>
+        <a *ngIf="access.manage() && column.status !== 'completed'" [routerLink]="[path,'new']" [queryParams]="{project:project() || null,status:column.status}">Create {{ column.status }} task</a>
+        <p *ngIf="limits[column.status] as limit">WIP guide {{ limit }} <strong *ngIf="column.tasks.length > limit">· Above guide</strong></p>
+        <div class="cards stack" cdkDropList [id]="column.id" [cdkDropListData]="column" [cdkDropListConnectedTo]="lane.connections"
+          [cdkDropListDisabled]="!access.manage()" (cdkDropListDropped)="drop($event)">
+          <p *ngIf="!column.tasks.length">No tasks</p>
+          <article class="panel stack card" *ngFor="let item of column.tasks; trackBy: track; let index = index" cdkDrag [cdkDragData]="item" [cdkDragDisabled]="!canMove(item)">
+            <p *ngIf="canMove(item)" cdkDragHandle class="handle" aria-hidden="true">⠿ Drag card</p>
+            <h4><a [id]="'board-task-' + item.id" [routerLink]="[path,item.id]">{{ item.title }}</a></h4>
+            <p class="type-caption">{{ item.id }} · {{ projectName(item.projectId) }}</p>
+            <div class="context-actions"><ng-container *ngIf="person(item.assigneeId) as member; else unassigned"><nx-avatar [person]="member" size="sm" [decorative]="true"></nx-avatar>{{ member.name }}</ng-container><ng-template #unassigned>Unassigned</ng-template></div>
+            <p><span class="badge" [attr.data-priority]="item.priority">{{ item.priority | titlecase }}</span> · Due {{ item.due }} UTC <strong *ngIf="item.status !== 'completed' && item.due < (access.data()?.asOf ?? '')">· Overdue</strong></p>
+            <p *ngIf="checklist(item) as count">{{ count }}</p>
+            <p *ngIf="isBlocked(item)">Unfinished predecessor</p>
+            <p *ngIf="item.tags.length">{{ item.tags.join(', ') }}</p>
+            <details *ngIf="canMove(item)"><summary>Move task</summary>
+              <div class="stack"><button *ngFor="let next of transitions[item.status]" (click)="move(item,next,undefined,false,true)">Move to {{ next | titlecase }}</button>
+                <button [disabled]="index === 0" (click)="shift(column,item,-1)">Move earlier</button>
+                <button [disabled]="index === column.tasks.length-1" (click)="shift(column,item,1)">Move later</button></div>
+            </details>
+          </article>
+        </div>
+      </section>
+    </div>
+  </section>
+</article>
+

@@ -1,0 +1,64 @@
+<div class="sequence">
+  <section class="stack" aria-labelledby="workspace-intelligence" nxReveal="fade">
+    <h2 id="workspace-intelligence" tabindex="-1" class="type-section">Workspace intelligence</h2>
+    <p>See how configuration, priorities, collaboration, and reporting shape an illustrative release.</p>
+    <div class="bento">
+      <article class="tile wide">
+        <h3 class="type-card">Unified workspace</h3><p>Carry workspace identity and methodology into the protected overview.</p>
+        <nx-badge value="on-track"></nx-badge>
+        <nx-progress label="Illustrative delivery progress" [value]="72" [showLabel]="true"></nx-progress>
+      </article>
+      <article class="tile"><h3>Project visibility</h3><p>Read progress and ownership together before reviewing a milestone.</p></article>
+      <article class="tile"><h3>Work coordination</h3><p>Identify tasks that need review before a handoff.</p></article>
+      <article class="tile"><h3>Decision support</h3><p>Compare project health with delivery and capacity signals.</p>
+        <svg viewBox="0 0 132 35" width="132" height="35" aria-hidden="true"><path d="M2 31l24-9 24 3 24-14 26 7 30-15" fill="none" stroke="var(--primary)" stroke-width="3"/></svg>
+        <p class="type-caption">Illustrative delivery trend</p>
+      </article>
+      <article class="tile"><h3>Workspace productivity</h3><p>Jump to actions using search and the command palette.</p></article>
+    </div>
+  </section>
+
+  <section class="split" aria-labelledby="connected-delivery" nxReveal="fade">
+    <div class="stack">
+      <h2 id="connected-delivery" tabindex="-1" class="type-section">Connect the delivery stages</h2>
+      <p>Set scope with a delivery checkpoint, turn the plan into owned tasks, and review progress as each checkpoint approaches. The sample timeline shows where a build overlaps review and where the release is ready for approval.</p>
+      <a [routerLink]="sections.planning.route" [fragment]="sections.planning.fragment">Explore planning and scheduling</a>
+    </div>
+    <img src="assets/public/delivery-checkpoints.svg" width="600" height="320" alt="Illustrative five-week schedule showing planning, build, review, and launch." loading="lazy">
+  </section>
+
+  <section class="stack" aria-labelledby="collaboration" nxReveal="fade">
+    <h2 id="collaboration" tabindex="-1" class="type-section">Collaboration and reporting</h2>
+    <p>Fictional release contributors illustrate how delivery responsibilities pass across departments, from scope to rollout.</p>
+    <ul class="people">
+      <li *ngFor="let person of teams" class="tile">
+        <nx-avatar [person]="person" [decorative]="true" size="sm"></nx-avatar>
+        <div><h3>{{ person.name }}</h3><p class="type-caption">{{ person.role }} · {{ person.handoff }}</p></div>
+      </li>
+    </ul>
+    <div class="split">
+      <img src="assets/landing/signals.svg" width="480" height="300" alt="" loading="lazy">
+      <div class="stack"><h3 class="type-card">Report what changed</h3><p>Use the protected overview’s delivery, health, and workload views to decide where to inspect the synthetic portfolio. The public analytics preview illustrates how those signals can be read together.</p>
+        <a [routerLink]="sections.analytics.route" [fragment]="sections.analytics.fragment">Explore the team and analytics preview</a></div>
+    </div>
+  </section>
+
+  <section class="split" aria-labelledby="platform-architecture">
+    <div class="stack">
+      <h2 id="platform-architecture" tabindex="-1" class="type-section">Explore the platform architecture</h2>
+      <div class="layers" role="group" aria-label="Architecture layers">
+        <button *ngFor="let item of layers" type="button" [attr.aria-pressed]="item === layer" (click)="layer = item">{{ item.name }}</button>
+      </div>
+    </div>
+    <article class="tile" aria-live="polite"><h3 class="type-card">{{ layer.name }}</h3><p>{{ layer.description }}</p></article>
+  </section>
+
+  <section class="stack" aria-labelledby="platform-benefits" nxReveal="fade">
+    <h2 id="platform-benefits" class="type-section">What teams can learn from the demo</h2>
+    <div class="bento">
+      <article class="tile wide"><h3 class="type-card">Make handoffs visible</h3><p>Compare responsibilities at each checkpoint to identify the next decision and who owns it.</p></article>
+      <article class="tile"><h3>Review delivery risk</h3><p>Read portfolio health alongside recent completions.</p></article>
+      <article class="tile"><h3>Keep decisions in context</h3><p>Return to saved preferences from the workspace header.</p></article>
+    </div>
+  </section>
+</div>

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 172 40" fill="none">
+  <rect width="40" height="40" rx="11" fill="#4F46E5"/>
+  <path d="M10 28V12l20 16V12M10 20h20" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="10" cy="12" r="2.8" fill="#A5F3FC"/><circle cx="30" cy="28" r="2.8" fill="#A5F3FC"/>
+  <text x="51" y="29" fill="#0F172A" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="30" font-weight="700" letter-spacing="-1.1">NexusUI</text>
+</svg>

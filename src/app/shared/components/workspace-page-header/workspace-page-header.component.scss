@@ -1,0 +1,4 @@
+.stack { --stack-gap:var(--space-2); }
+p { color:var(--secondary-action-fg); }
+.status { display:inline-block; padding:0 var(--space-2); border-radius:var(--radius-sm); background:var(--success-bg); color:var(--success-fg); font-size:var(--text-caption); }
+.context-actions:empty { display:none; }

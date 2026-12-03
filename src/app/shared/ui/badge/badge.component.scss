@@ -1,0 +1,9 @@
+span {
+  display: inline-block;
+  padding: var(--space-1) var(--space-2);
+  border-radius: 1rem;
+  background: var(--tone-bg);
+  color: var(--tone-fg);
+  font-size: var(--text-caption);
+  font-weight: var(--weight-semibold);
+}

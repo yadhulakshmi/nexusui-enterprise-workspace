@@ -1,0 +1,7 @@
+[data-tone='neutral'] { --tone-bg: var(--disabled); --tone-fg: var(--on-disabled); }
+@each $tone in info, success, warning, danger {
+  [data-tone='#{$tone}'] {
+    --tone-bg: var(--#{$tone}-bg);
+    --tone-fg: var(--#{$tone}-fg);
+  }
+}

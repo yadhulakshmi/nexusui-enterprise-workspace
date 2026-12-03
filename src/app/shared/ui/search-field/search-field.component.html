@@ -1,0 +1,7 @@
+<nx-field #field="nxField" [controlId]="controlId" [label]="label" [helper]="helper" [error]="error">
+  <div class="row">
+    <input #search [id]="controlId" class="field-control" type="search" [formControl]="control"
+      [attr.aria-describedby]="field.describedBy" [attr.aria-invalid]="error ? 'true' : null">
+    <button nxButton variant="outline" size="sm" [disabled]="(clearDisabled$ | async) ?? true" (click)="clear()">Clear</button>
+  </div>
+</nx-field>

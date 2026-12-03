@@ -1,0 +1,63 @@
+<div class="sequence">
+  <section class="stack" aria-labelledby="project-management" nxReveal="fade">
+    <h2 id="project-management" tabindex="-1" class="type-section">Projects and tasks</h2>
+    <p>This sample portfolio shows how ownership, priorities, and progress frame the next milestone. Full project editing is planned.</p>
+    <div class="grid">
+      <article class="tile stack" *ngFor="let project of projects; let index = index">
+        <h3 class="type-card">{{ project.name }}</h3>
+        <div class="context-actions"><nx-badge [value]="project.health"></nx-badge><nx-badge [value]="project.priority"></nx-badge></div>
+        <nx-progress [label]="project.name + ' sample progress'" [value]="project.progress" [showLabel]="true"></nx-progress>
+        <p>{{ project.milestone }}</p>
+        <nx-avatar-group [people]="[members[index]]"></nx-avatar-group>
+      </article>
+    </div>
+  </section>
+
+  <nx-sample-kanban></nx-sample-kanban>
+
+  <section class="stack" aria-labelledby="planning" nxReveal="fade">
+    <h2 id="planning" tabindex="-1" class="type-section">Planning and scheduling</h2>
+    <p>The illustrative timeline shows which stages overlap. The calendar identifies the decisions that move the release forward.</p>
+    <div class="split">
+      <figure><img src="assets/public/delivery-checkpoints.svg" width="600" height="320"
+        alt="A five-week schedule. Planning overlaps the build, the build overlaps review, and launch starts after most review work." loading="lazy"></figure>
+      <div class="tile stack"><h3 class="type-card">Sample checkpoint calendar</h3>
+        <ol class="calendar"><li *ngFor="let item of checkpoints"><strong>{{ item.day }}</strong><span>{{ item.detail }}</span></li></ol>
+      </div>
+    </div>
+  </section>
+
+  <section class="stack" aria-labelledby="analytics" nxReveal="fade">
+    <h2 id="analytics" tabindex="-1" class="type-section">Team and analytics</h2>
+    <p>Compare fictional availability and workload before moving a release review. Communication and resource editing remain planned.</p>
+    <div class="grid">
+      <article class="tile stack" *ngFor="let member of members">
+        <div class="context-actions"><nx-avatar [person]="member" [decorative]="true"></nx-avatar>
+          <div><h3>{{ member.name }}</h3><p>{{ member.role }} · {{ member.availability }}</p></div></div>
+        <nx-progress [label]="member.name + ' illustrative workload'" [value]="member.capacity" [showLabel]="true"></nx-progress>
+      </article>
+    </div>
+    <div class="split">
+      <div class="tile stack">
+        <h3 class="type-card">Illustrative performance report</h3>
+        <p>Two projects on track and one at risk. Weekly completions rise from 5 to 11 across four weeks. Review workload before committing to more tasks.</p>
+        <a routerLink="/" fragment="analytics">See the homepage reporting example</a>
+      </div>
+      <svg class="chart" viewBox="0 0 420 140" role="img" aria-label="Illustrative task completions: 5, 7, 6, and 11 over four weeks.">
+        <path d="M24 20v98h372M24 84h372M24 50h372" fill="none" stroke="var(--border)"/>
+        <path d="M45 98l104-25 104 12 117-58" fill="none" stroke="var(--primary)" stroke-width="5" stroke-linecap="round"/>
+        <g fill="var(--primary)"><circle cx="45" cy="98" r="6"/><circle cx="149" cy="73" r="6"/><circle cx="253" cy="85" r="6"/><circle cx="370" cy="27" r="6"/></g>
+      </svg>
+    </div>
+  </section>
+
+  <section class="split" aria-labelledby="productivity" nxReveal="fade">
+    <div class="tile console stack" aria-hidden="true">
+      <p>Workspace search <kbd>Ctrl K</kbd></p><p>Open Workspace Overview</p><p>Review workspace configuration</p><p>Open notification center</p>
+    </div>
+    <div class="stack">
+      <h2 id="productivity" tabindex="-1" class="type-section">Workspace productivity tools</h2>
+      <dl><ng-container *ngFor="let tool of tools"><dt>{{ tool.label }}</dt><dd>{{ tool.description }}</dd></ng-container></dl>
+    </div>
+  </section>
+</div>

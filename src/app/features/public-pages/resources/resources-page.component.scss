@@ -1,0 +1,10 @@
+@use '../support-pages' as support;
+@include support.layout;
+@include support.controls;
+@include support.search;
+.hero { background:linear-gradient(138deg,var(--surface) 24%,var(--primary-tint)); }
+.cards article:first-child { background:var(--primary-tint); }
+[role='status'] { color:var(--secondary-action-fg); }
+.featured { display:grid; gap:var(--space-3); align-items:center; }
+.featured img { inline-size:100%; block-size:auto; border-radius:var(--radius-md); }
+@media (min-width:48rem) { .featured { grid-template-columns:minmax(0,2fr) minmax(0,3fr); } }

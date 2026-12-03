@@ -1,0 +1,6 @@
+:host { display:grid; gap:var(--space-6); }
+.summary { padding:clamp(var(--space-3),4vw,var(--space-5)); border-radius:var(--radius-lg); border:1px solid var(--border); background:linear-gradient(125deg,var(--primary-tint),var(--surface) 70%); }
+h2,p { margin:0; }
+.summary-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr)); gap:var(--space-2); }
+.summary-grid a { padding:var(--space-2); border-inline-start:2px solid var(--primary); background:var(--surface); color:var(--secondary-action-fg); border-radius:var(--radius-sm); }
+strong { display:block; font-size:var(--text-card); font-variant-numeric:tabular-nums; }

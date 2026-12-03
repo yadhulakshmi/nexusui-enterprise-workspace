@@ -1,0 +1,14 @@
+<section class="summary stack" aria-labelledby="operational-overview">
+  <h2 id="operational-overview" tabindex="-1" class="type-section">Operational overview</h2>
+  <p class="type-caption">UTC snapshot · {{ model.asOf | date:'longDate':'UTC' }} · Synthetic workspace records</p>
+  <div class="summary-grid">
+    <a [routerLink]="overviewPath" fragment="action-center"><strong>{{ attention }}</strong> attention items</a>
+    <a [routerLink]="overviewPath" fragment="upcoming-deadlines"><strong>{{ upcoming }}</strong> deadlines in seven days</a>
+    <a [routerLink]="overviewPath" fragment="milestone-intelligence"><strong>{{ model.milestoneCounts.overdue }}</strong> overdue milestones</a>
+    <a [routerLink]="overviewPath" fragment="recent-activity"><strong>{{ recent }}</strong> events in 30 days</a>
+  </div>
+</section>
+<nx-operational-action [model]="model" [showCapacity]="showCapacity"></nx-operational-action>
+<nx-operational-workload [model]="model" [showCapacity]="showCapacity"></nx-operational-workload>
+<nx-operational-calendar [model]="model"></nx-operational-calendar>
+<nx-operational-history [model]="model" [showFinancials]="showFinancials"></nx-operational-history>

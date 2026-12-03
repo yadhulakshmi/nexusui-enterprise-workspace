@@ -1,0 +1,29 @@
+<article class="container container--wide page">
+  <header class="hero">
+    <div class="stack introduction">
+      <p class="type-label">NexusUI product journey</p>
+      <h1 class="type-display">From workspace setup to delivery review</h1>
+      <p class="type-body">Follow the stages of a fictional release and try a guided walkthrough before signing in.</p>
+      <div class="context-actions"><a class="primary" [routerLink]="page.route" fragment="guided-demo">Try the guided demo</a>
+        <a [routerLink]="account.signIn.route">Sign in to the workspace</a></div>
+    </div>
+    <img src="assets/public/workflow-route.svg" width="700" height="400" alt="">
+  </header>
+
+  <nx-workflow-stages></nx-workflow-stages>
+  <nx-guided-delivery></nx-guided-delivery>
+
+  <section class="timeline" aria-labelledby="workflow-timeline" nxReveal="fade">
+    <div class="stack"><h2 id="workflow-timeline" tabindex="-1" class="type-section">Follow the pilot milestones</h2>
+      <p>A fictional release timeline follows one project from kickoff through its delivery decision.</p></div>
+    <nx-timeline label="Illustrative pilot milestones" [events]="timeline"></nx-timeline>
+  </section>
+
+  <section class="summary stack" aria-labelledby="journey-summary">
+    <h2 id="journey-summary" tabindex="-1" class="type-section">Continue exploring the product journey</h2>
+    <ol><li *ngFor="let link of nextLinks"><a [routerLink]="link.route" [fragment]="link.fragment">{{ link.label }}</a>
+      <p>{{ link.description }}</p></li></ol>
+  </section>
+
+  <nx-product-page-end [questions]="questions" [next]="platform"></nx-product-page-end>
+</article>

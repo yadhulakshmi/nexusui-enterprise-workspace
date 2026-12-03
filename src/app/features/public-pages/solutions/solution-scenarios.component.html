@@ -1,0 +1,30 @@
+<div class="sequence">
+  <section class="stack" aria-labelledby="business-scenarios">
+    <h2 id="business-scenarios" class="type-section" tabindex="-1">Explore a business scenario</h2>
+    <div class="context-actions" role="group" aria-label="Business scenario">
+      <button *ngFor="let item of scenarios" type="button" [attr.aria-pressed]="item === selected" (click)="selected = item">{{ item.title }}</button>
+    </div>
+    <div class="scenario" aria-live="polite">
+      <div><h3>Business challenge</h3><p>{{ selected.challenge }}</p><h3>Illustrative workflow</h3>
+        <ol><li *ngFor="let step of selected.steps">{{ step }}</li></ol></div>
+      <div><h3>NexusUI capabilities</h3><p>{{ selected.capability }}</p><h3>Expected qualitative benefit</h3><p>{{ selected.benefit }}</p></div>
+    </div>
+  </section>
+  <section class="stack" aria-labelledby="workflow-comparison" nxReveal="fade">
+    <h2 id="workflow-comparison" class="type-section" tabindex="-1">Compare coordination approaches</h2>
+    <div class="comparison">
+      <article><h3 class="type-card">Fragmented workflow</h3><dl><ng-container *ngFor="let item of comparison"><dt>{{ item.label }}</dt><dd>{{ item.separate }}</dd></ng-container></dl></article>
+      <article><h3 class="type-card">Connected workspace example</h3><dl><ng-container *ngFor="let item of comparison"><dt>{{ item.label }}</dt><dd>{{ item.connected }}</dd></ng-container></dl></article>
+    </div>
+  </section>
+  <section class="stack" aria-labelledby="cross-team-relay" nxReveal="fade">
+    <h2 id="cross-team-relay" class="type-section" tabindex="-1">Follow a cross-team handoff</h2>
+    <p>A fictional pilot starts with delivery scope, moves through design and quality review, and ends with an operations decision.</p>
+    <ol class="relay">
+      <li *ngFor="let person of relay">
+        <nx-avatar [person]="person" [decorative]="true"></nx-avatar>
+        <div><strong>{{ person.name }}</strong><p>{{ person.role }} · {{ person.handoff }}</p></div>
+      </li>
+    </ol>
+  </section>
+</div>

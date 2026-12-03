@@ -1,0 +1,16 @@
+:host { display:grid; gap:var(--space-6); }
+.figures,.finance { display:grid; gap:var(--space-3); grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr)); }
+.figures { margin:0; }
+.figures div { padding:var(--space-3); border-radius:var(--radius-md); border:1px solid var(--border); background:linear-gradient(130deg,var(--surface),var(--primary-tint)); }
+.figures dd { margin:0; overflow-wrap:anywhere; font-variant-numeric:tabular-nums; }
+.figures dd:first-of-type { font-weight:700; }
+.finance { padding:0; list-style:none; }
+.finance li { padding:var(--space-2); border-inline-start:1px solid var(--border); font-size:var(--text-small); }
+.track,.track span { block-size:.35rem; border-radius:1rem; }
+.track { background:var(--surface-hover); margin-block:.15rem .45rem; }
+.track span { display:block; background:var(--primary); }
+.actual span { background:var(--text-secondary); }
+.table-scroll { overflow:auto; background:var(--surface); border-radius:var(--radius-md); }
+table { inline-size:100%; border-collapse:collapse; text-align:start; }
+th,td { padding:var(--space-2); text-align:start; border-block-end:1px solid var(--border); overflow-wrap:anywhere; }
+h2,h3,p { margin:0; }

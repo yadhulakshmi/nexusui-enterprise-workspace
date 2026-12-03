@@ -1,0 +1,10 @@
+<a class="skip" href="#workspace-content" (click)="skip($event)">Skip to workspace content</a>
+<ng-container *ngIf="context | async as active">
+  <app-workspace-header [context]="active" (signOut)="logout()"></app-workspace-header>
+  <main #content id="workspace-content" tabindex="-1" class="content">
+    <div class="container container--wide trail workspace-print-hide"><nx-workspace-breadcrumb [items]="(breadcrumbs | async) ?? []"></nx-workspace-breadcrumb></div>
+    <p *ngIf="storageNotice | async as notice" class="container container--wide workspace-print-hide" role="status">{{ notice }}</p>
+    <router-outlet></router-outlet>
+  </main>
+  <footer class="container container--wide type-caption">NexusUI · Demo workspace</footer>
+</ng-container>

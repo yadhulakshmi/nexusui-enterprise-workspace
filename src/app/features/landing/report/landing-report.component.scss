@@ -1,0 +1,14 @@
+figure { margin: 0; padding: var(--space-4); border: 1px solid var(--landing-edge); border-radius: var(--radius-md); background: var(--landing-glass); box-shadow: var(--elevation-low); }
+svg { display: block; inline-size: 100%; margin-block: var(--space-2); }
+path { fill: none; }
+.grid { stroke: var(--border-control); opacity: .45; }
+.trend, .dots { stroke: var(--primary); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.dots { stroke-width: 7; }
+.area { fill: var(--primary); opacity: .12; }
+rect { fill: var(--primary); opacity: .82; }
+rect:nth-of-type(even) { opacity: 1; }
+text { fill: var(--text-secondary); font: 12px var(--font-family); }
+@media (prefers-reduced-motion: no-preference) {
+  .trend { stroke-dasharray: 1; animation: trace .9s var(--ease-standard); }
+}
+@keyframes trace { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }

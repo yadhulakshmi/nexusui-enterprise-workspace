@@ -1,0 +1,14 @@
+.controls,.people article,.table-wrap { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-md); }
+.controls,.people article { padding:var(--space-3); min-inline-size:0; }
+.people { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr)); gap:var(--space-3); }
+label { display:grid; gap:var(--space-1); min-inline-size:0; }
+select,input,button { max-inline-size:100%; min-block-size:2.75rem; padding:var(--space-2); color:var(--text); background:var(--surface); border:1px solid var(--border-control); border-radius:var(--radius-sm); }
+button,summary { cursor:pointer; }
+summary { color:var(--secondary-action-fg); }
+.track,.track span { display:block; block-size:.4rem; border-radius:1rem; }
+.track { background:var(--surface-hover); }
+.track span { background:var(--primary); }
+.table-wrap { overflow:auto; }
+table { border-collapse:collapse; inline-size:100%; }
+th,td { text-align:start; padding:var(--space-2); border-block-end:1px solid var(--border); }
+h2,h3,p { margin:0; }

@@ -1,0 +1,59 @@
+<article class="container container--wide page stack">
+  <header class="panel hero stack"><h1 class="type-page">{{ schedule ? 'Resource schedule' : 'Resource planning' }}</h1>
+    <p>Compare fictional capacity and allocation hours across an inclusive UTC period.</p>
+    <div class="context-actions"><a [routerLink]="schedule ? '/workspace/resources' : '/workspace/resources/schedule'" [queryParams]="{project:project() || null}">{{ schedule ? 'Resource planning' : 'Open schedule' }}</a>
+      <a routerLink="/workspace/analytics/resources">Resource analytics</a><button (click)="openAllocation()">Add allocation</button><button *ngIf="access.admin()" (click)="openAdjustment()">Adjust availability</button></div></header>
+  <div class="context-actions"><button (click)="step(-1)">Previous period</button><button (click)="step(1)">Next period</button>
+    <button (click)="preset(7)">Reference week</button><button (click)="preset(28)">Reference four weeks</button>
+    <label>From (UTC) <input #from type="date" [value]="window().start" (change)="start.set(from.value)"></label>
+    <label>Through (UTC) <input #through type="date" [value]="window().end" (change)="end.set(through.value)"></label></div>
+  <div class="grid panel">
+    <label>Department <select #d (change)="dept.set(d.value)"><option value="">All</option><option *ngFor="let item of access.data()?.departments" [value]="item.id">{{ item.name }}</option></select></label>
+    <label>Project <select #p (change)="project.set(p.value)"><option value="">All</option><option *ngFor="let item of projects()" [value]="item.id" [selected]="project()===item.id">{{ item.name }}</option></select></label>
+    <label>Member <select #m (change)="member.set(m.value)"><option value="">All</option><option *ngFor="let item of access.data()?.members" [value]="item.id" [selected]="member()===item.id">{{ item.name }}</option></select></label>
+    <label>Member state <select #s (change)="state.set(s.value)"><option value="active">Active</option><option value="inactive">Inactive</option><option value="all">All</option></select></label>
+    <label>Capacity condition <select #c (change)="condition.set(c.value)"><option value="">All</option><option value="over">Overallocated</option><option value="conflict">Overlapping allocations</option><option value="zero">Zero capacity</option><option value="unavailable">Capacity unavailable</option></select></label></div>
+  <p *ngIf="!validWindow()" role="alert">Choose a valid UTC period of up to 93 days.</p>
+  <p *ngIf="error()" role="alert">{{ error() }}</p><p *ngIf="notice()" role="status">{{ notice() }}</p>
+  <ng-template #planningEditor><section *ngIf="editor() as mode" class="panel stack"><h2 mat-dialog-title class="type-section">{{ mode === 'allocation' ? 'Allocation editor' : 'Availability adjustment' }}</h2>
+    <p>{{ mode === 'allocation' ? 'Select an existing project participant. Hours are the total for this date range.' : 'Enter effective hours per UTC day for this range. Zero represents a nonworking day.' }}</p>
+    <p *ngIf="error()" role="alert">{{ error() }}</p>
+    <form [formGroup]="form" class="stack" (ngSubmit)="save()"><div class="grid">
+      <label>Member <select formControlName="memberId" required><option value="">Choose member</option><option *ngFor="let item of eligible()" [value]="item.id">{{ item.name }}</option></select></label>
+      <label *ngIf="mode==='allocation'">Project <select formControlName="projectId" required><option value="">Choose project</option><option *ngFor="let item of planProjects()" [value]="item.id">{{ item.name }}</option></select></label>
+      <label>Start date (UTC) <input formControlName="start" type="date" required></label><label>End date (UTC) <input formControlName="end" type="date" required></label>
+      <label>{{ mode==='allocation' ? 'Total allocated hours' : 'Effective hours per day' }} <input formControlName="hours" type="number" min="0" [max]="mode==='allocation' ? 10000 : 24" step="any" required></label></div>
+      <label>Planning note <textarea formControlName="note" maxlength="500" rows="3"></textarea></label>
+      <div class="context-actions"><button>Save planning record</button><button type="button" mat-dialog-close>Cancel</button></div></form></section></ng-template>
+  <section *ngIf="!schedule" class="panel stack"><h2 class="type-section">Department totals</h2>
+    <p *ngIf="project()">Allocated hours reflect the selected project. Capacity reflects each selected member's full window.</p>
+    <p *ngFor="let item of departments()">{{ item.name }} · {{ item.allocated | number:'1.0-2' }} allocated hours · {{ item.known ? (item.effective | number:'1.0-2') : 'Unavailable' }} effective capacity</p></section>
+  <p *ngIf="!rows().length">No members match the planning filters.</p>
+  <div *ngIf="schedule && rows().length" class="scroll panel" tabindex="0" role="region" aria-label="Resource schedule and date axis">
+    <div class="resource-chart"><div class="resource-row"><strong>Member</strong><div class="axis"><span *ngFor="let tick of ticks()" [style.left.%]="tick.position">{{ tick.day + 'T00:00:00Z' | date:'MMM d':'UTC' }}</span></div></div>
+      <div class="resource-row" *ngFor="let row of rows()"><strong>{{ row.member.name }}</strong><div class="tracks">
+        <div class="today" *ngIf="todayPosition() !== null" [style.left.%]="todayPosition()" aria-hidden="true"></div>
+        <div class="track" *ngFor="let bar of row.allocations"><button *ngIf="bar.visible" class="bar" [style.left.%]="bar.left" [style.width.%]="bar.width"
+          [attr.aria-label]="projectName(bar.item.projectId) + ', ' + bar.item.dates.start + ' through ' + bar.item.dates.end + ' UTC, ' + bar.item.hours + ' hours'"
+          (click)="selected.set(bar.item.id)">{{ projectName(bar.item.projectId) }}</button></div></div></div></div></div>
+  <section class="panel stack" *ngIf="selectedAllocation() as item"><h2 class="type-section">Selected allocation</h2><p>{{ memberName(item.memberId) }} · {{ projectName(item.projectId) }} · {{ item.dates.start }} – {{ item.dates.end }} UTC · {{ item.hours }} hours</p>
+    <p *ngIf="item.note">{{ item.note }}</p><button (click)="openAllocation(item)">Edit selected allocation</button></section>
+  <section *ngFor="let row of rows()" class="panel stack">
+    <h2 class="type-card"><a [routerLink]="['/workspace/team',row.member.id]">{{ row.member.name }}</a></h2>
+    <p>Nominal {{ row.capacity.nominal === null ? 'Unavailable' : (row.capacity.nominal | number:'1.0-2') }} h · Effective {{ row.capacity.effective === null ? 'Unavailable' : (row.capacity.effective | number:'1.0-2') }} h · Allocated {{ row.capacity.allocated | number:'1.0-2' }} h</p>
+    <p>Remaining {{ row.capacity.remaining === null ? 'Unavailable' : (row.capacity.remaining | number:'1.0-2') }} h · Utilization {{ row.capacity.utilization === null ? 'Unavailable' : ((row.capacity.utilization | number:'1.0-1') + '%') }} · {{ row.capacity.tasks }} open tasks</p>
+    <meter *ngIf="row.capacity.effective" [max]="row.capacity.effective" [value]="row.capacity.allocated" [attr.aria-label]="row.member.name + ' allocated capacity'"></meter>
+    <p *ngIf="row.capacity.over" class="warning">{{ row.capacity.over | number:'1.0-2' }} hours over effective capacity.</p>
+    <p *ngIf="row.capacity.conflict" class="warning">Allocation date ranges overlap. Overlap is a planning warning.</p>
+    <p *ngIf="row.capacity.effective===0 || row.capacity.effective===null">This member has zero or unavailable capacity in the selected period.</p>
+    <details><summary>Allocation and availability records</summary>
+      <p *ngIf="!row.allocations.length && !row.adjustments.length">No planning records.</p>
+      <div *ngFor="let bar of row.allocations" class="context-actions"><span>{{ projectName(bar.item.projectId) }} · {{ bar.item.dates.start }} – {{ bar.item.dates.end }} UTC · {{ bar.hours | number:'1.0-2' }} h in window</span>
+        <span *ngIf="!bar.visible">Outside window</span><button (click)="openAllocation(bar.item)">Edit allocation</button><button (click)="remove('people-allocation-delete',bar.item.id)">Remove allocation</button></div>
+      <div *ngFor="let item of row.adjustments" class="context-actions"><span>{{ item.start }} – {{ item.end }} UTC · {{ item.dailyHours }} effective h/day · {{ item.note }}</span>
+        <button *ngIf="access.admin()" (click)="openAdjustment(item)">Edit adjustment</button><button *ngIf="access.admin()" (click)="remove('people-availability-delete',item.id)">Remove adjustment</button></div>
+    </details>
+  </section>
+  <details class="panel"><summary>Recent planning activity</summary><p *ngIf="!activity().length">No planning changes recorded.</p>
+    <p *ngFor="let event of activity()">{{ event.message }} · {{ event.actor }} · {{ event.timestamp | date:'medium':'UTC' }} UTC</p></details>
+</article>

@@ -1,0 +1,26 @@
+body {
+  min-block-size: 100vh;
+  background: var(--page);
+  color: var(--text);
+  font: var(--weight-regular) var(--text-body) / var(--line-body) var(--font-family);
+  transition: background-color var(--duration-normal) var(--ease-standard), color var(--duration-normal) var(--ease-standard);
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+}
+
+.brand__dark,
+[data-theme='dark'] .brand__light { display: none; }
+[data-theme='dark'] .brand__dark { display: block; }
+
+.surface-interactive {
+  transition: background-color var(--duration-fast) var(--ease-standard),
+    box-shadow var(--duration-normal) var(--ease-standard);
+
+  &:hover {
+    background-color: var(--surface-hover);
+    box-shadow: var(--elevation-raised);
+  }
+}

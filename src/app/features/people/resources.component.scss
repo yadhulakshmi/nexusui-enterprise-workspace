@@ -1,0 +1,8 @@
+.resource-chart { min-inline-size:44rem; }
+.resource-row { display:grid; grid-template-columns:10rem minmax(0,1fr); gap:var(--space-2); padding:var(--space-1); border-block-end:1px solid var(--border); }
+.axis,.tracks,.track { position:relative; min-block-size:2rem; }
+.axis span,.bar,.today { position:absolute; }
+.axis span { white-space:nowrap; }
+.track { min-block-size:3rem; }
+.bar { background:var(--primary-tint); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.today { inset-block:0; border-inline-start:2px dashed var(--primary); pointer-events:none; }

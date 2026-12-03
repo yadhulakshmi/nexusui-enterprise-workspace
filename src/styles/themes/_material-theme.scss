@@ -1,0 +1,175 @@
+@use '@angular/material' as mat;
+@use '../abstracts/tokens' as t;
+
+$primary: (
+  50: #eef2ff,
+  100: #e0e7ff,
+  200: #c7d2fe,
+  300: #a5b4fc,
+  400: #818cf8,
+  500: #6366f1,
+  600: #4f46e5,
+  700: #4338ca,
+  800: #3730a3,
+  900: #312e81,
+  contrast: (
+    50: #0f172a,
+    100: #0f172a,
+    200: #0f172a,
+    300: #0f172a,
+    400: #0f172a,
+    500: #ffffff,
+    600: #ffffff,
+    700: #ffffff,
+    800: #ffffff,
+    900: #ffffff
+  )
+);
+
+$accent: (
+  50: #ecfeff,
+  100: #cffafe,
+  200: #a5f3fc,
+  300: #67e8f9,
+  400: #22d3ee,
+  500: #06b6d4,
+  600: #0891b2,
+  700: #0e7490,
+  800: #155e75,
+  900: #164e63,
+  contrast: (
+    50: #0f172a,
+    100: #0f172a,
+    200: #0f172a,
+    300: #0f172a,
+    400: #0f172a,
+    500: #0f172a,
+    600: #0f172a,
+    700: #ffffff,
+    800: #ffffff,
+    900: #ffffff
+  )
+);
+
+$warn: (
+  50: #fef2f2,
+  100: #fee2e2,
+  200: #fecaca,
+  300: #fca5a5,
+  400: #f87171,
+  500: #ef4444,
+  600: #dc2626,
+  700: #b91c1c,
+  800: #991b1b,
+  900: #7f1d1d,
+  contrast: (
+    50: #0f172a,
+    100: #0f172a,
+    200: #0f172a,
+    300: #0f172a,
+    400: #0f172a,
+    500: #0f172a,
+    600: #ffffff,
+    700: #ffffff,
+    800: #ffffff,
+    900: #ffffff
+  )
+);
+
+$typography: mat.define-typography-config($font-family: t.$font-family);
+
+$light: mat.define-light-theme((
+  color: (
+    primary: mat.define-palette($primary, 600, 200, 800),
+    accent: mat.define-palette($accent, 700, 200, 900),
+    warn: mat.define-palette($warn, 700, 200, 900)
+  ),
+  typography: $typography,
+  density: 0
+));
+
+$dark: mat.define-dark-theme((
+  color: (
+    primary: mat.define-palette($primary, 400, 200, 600),
+    accent: mat.define-palette($accent, 300, 100, 500),
+    warn: mat.define-palette($warn, 300, 100, 500)
+  )
+));
+
+@include mat.core();
+@include mat.core-theme($light);
+@include mat.button-theme($light);
+@include mat.form-field-theme($light);
+@include mat.select-theme($light);
+@include mat.dialog-theme($light);
+@include mat.menu-theme($light);
+@include mat.checkbox-theme($light);
+@include mat.radio-theme($light);
+@include mat.slide-toggle-theme($light);
+@include mat.snack-bar-theme($light);
+@include mat.tabs-theme($light);
+@include mat.stepper-theme($light);
+
+html[data-theme='dark'] {
+  @include mat.core-color($dark);
+  @include mat.button-color($dark);
+  @include mat.form-field-color($dark);
+  @include mat.select-color($dark);
+  @include mat.dialog-color($dark);
+  @include mat.menu-color($dark);
+  @include mat.checkbox-color($dark);
+  @include mat.radio-color($dark);
+  @include mat.slide-toggle-color($dark);
+  @include mat.snack-bar-color($dark);
+  @include mat.tabs-color($dark);
+  @include mat.stepper-color($dark);
+}
+
+// Align Material 16 overlay surfaces and outlined fields with the app tokens.
+.mat-mdc-select-panel {
+  --mat-select-panel-background-color: var(--surface);
+}
+
+html[data-theme='dark'] .mat-mdc-select-panel {
+  --mat-option-selected-state-label-text-color: var(--primary-hover);
+}
+
+html[data-theme] .mat-mdc-dialog-container {
+  --mdc-dialog-container-color: var(--surface);
+}
+
+@supports (background: color-mix(in srgb, white, transparent)) and (backdrop-filter: blur(12px)) {
+  html[data-theme] .nx-workspace-controls .mat-mdc-dialog-container {
+    --mdc-dialog-container-color: color-mix(in srgb, var(--surface) 96%, transparent);
+  }
+
+  .nx-workspace-controls .mat-mdc-dialog-surface {
+    backdrop-filter: blur(12px);
+  }
+}
+
+.mat-mdc-menu-panel {
+  --mat-menu-container-color: var(--surface);
+}
+
+.mat-mdc-form-field {
+  --mdc-outlined-text-field-outline-color: var(--border-control);
+}
+
+// The Material tab label viewport clips outlines drawn outside the labels.
+nx-tabs .mat-mdc-tab:focus-visible {
+  outline-offset: -3px;
+}
+
+html[data-theme] .nx-notification {
+  --notification-fg: var(--info-fg);
+  --mdc-snackbar-container-color: var(--surface);
+  --mdc-snackbar-supporting-text-color: var(--text);
+  --mat-snack-bar-button-color: var(--notification-fg);
+}
+
+html[data-theme] .nx-notification--success { --notification-fg: var(--success-fg); }
+html[data-theme] .nx-notification--warning { --notification-fg: var(--warning-fg); }
+html[data-theme] .nx-notification--error { --notification-fg: var(--danger-fg); }
+
+.nx-notification .mdc-snackbar__surface { border-inline-start: 4px solid var(--notification-fg); }

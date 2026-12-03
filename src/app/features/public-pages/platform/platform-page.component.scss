@@ -1,0 +1,17 @@
+@use '../public-visuals' as visuals;
+@include visuals.artwork-entry;
+
+.page { display:grid; gap:clamp(var(--space-6),6vw,var(--space-10)); padding-block:var(--space-4) var(--space-8); }
+.hero,.experience { display:grid; align-items:center; gap:var(--space-4); padding:clamp(var(--space-3),4vw,var(--space-6)); border:1px solid var(--border); border-radius:var(--radius-lg); background:var(--surface); }
+.hero { background:radial-gradient(ellipse at 90% 10%,var(--primary-tint),var(--surface) 76%); }
+.hero img,.experience img { inline-size:100%; block-size:auto; border-radius:var(--radius-md); }
+h1,h2,h3,p { margin:0; }
+p { color:var(--text-secondary); }
+a { color:var(--secondary-action-fg); text-underline-offset:.2em; }
+.primary { @include visuals.primary-link; }
+@media (min-width:56rem) {
+  .hero { grid-template-columns:minmax(0,5fr) minmax(0,6fr); }
+  .experience { grid-template-columns:minmax(0,1fr) minmax(0,1fr); }
+}
+@supports (background:color-mix(in srgb,white,transparent)) { .experience { background:color-mix(in srgb,var(--surface) 92%,transparent); } }
+.hero img { box-shadow:var(--elevation-raised); }

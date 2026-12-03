@@ -1,0 +1,25 @@
+:host { position: absolute; inset: 0; pointer-events: none; }
+.stage { position: sticky; inset-block-start: 0; block-size: 100vh; block-size: 100svh; overflow: hidden; }
+.scene, .glow, .map { position: absolute; inset: 0; }
+.glow { background: radial-gradient(ellipse at 53% 30%, var(--network-lavender), transparent 62%), radial-gradient(ellipse at 68% 71%, var(--network-cyan), transparent 57%); transform: var(--network-light, none); }
+.map { inline-size: 100%; block-size: 100%; opacity: var(--network-opacity, .75); transform: var(--network-pose, none); }
+.grid { opacity: .55; }
+.grid-line, .orbits, .links, .signal { fill: none; }
+.grid-line { stroke: var(--network-grid); }
+.orbits { stroke: var(--network-ring); stroke-dasharray: 5 10; }
+.links { stroke: var(--network-link); stroke-width: 1.4; }
+.signal { stroke: var(--network-pulse); stroke-width: 2; stroke-dasharray: 7 116; animation: relay 13s linear infinite paused; }
+.moving .signal { animation-play-state: running; }
+.points { fill: var(--network-pulse); }
+.clusters { fill: var(--network-node); stroke: var(--network-link); stroke-width: 1.35; }
+.clusters circle { fill: var(--network-pulse); stroke: none; }
+@keyframes relay { to { stroke-dashoffset: -123; } }
+@media (max-width: 47.99rem) {
+  .grid, .orbits, .signal { display: none; }
+  .map { opacity: calc(var(--network-opacity, .75) * .64); }
+  .glow { transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .signal { animation: none; }
+  .map, .glow { transform: none; }
+}

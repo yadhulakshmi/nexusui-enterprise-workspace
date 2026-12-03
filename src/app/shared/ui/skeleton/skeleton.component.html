@@ -1,0 +1,17 @@
+<div class="skeleton" [attr.data-variant]="variant" [style.inline-size]="width" [style.min-block-size]="height" aria-hidden="true">
+  <ng-container [ngSwitch]="variant">
+    <span *ngSwitchCase="'avatar'" class="avatar block"></span>
+    <ng-container *ngSwitchCase="'card'">
+      <span class="banner block"></span><span class="line block"></span><span class="line block"></span>
+    </ng-container>
+    <ng-container *ngSwitchCase="'kpi'">
+      <span class="line block"></span><span class="metric block"></span><span class="line block"></span>
+    </ng-container>
+    <ng-container *ngSwitchCase="'table'">
+      <div *ngFor="let item of items" class="row"><span class="line block"></span><span class="line block"></span><span class="line block"></span></div>
+    </ng-container>
+    <span *ngSwitchDefault class="lines">
+      <span *ngFor="let item of items" class="line block"></span>
+    </span>
+  </ng-container>
+</div>

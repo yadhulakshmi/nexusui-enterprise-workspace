@@ -1,0 +1,71 @@
+<section class="container container--wide section-space stack" aria-labelledby="details">
+  <nx-heading headingId="details" title="Project detail views"
+    description="Use disclosure for supporting detail and tabs for parallel views of the same project."></nx-heading>
+
+  <div class="responsive-grid detail-grid">
+    <article class="stack">
+      <h3 class="type-card">Frequently asked questions</h3>
+      <nx-accordion>
+        <nx-accordion-panel label="What is the Atlas rollout?" [initiallyExpanded]="true" [headingLevel]="4">
+          <p>A synthetic project that shows how milestone dates, pilot decisions, and ownership fit together.</p>
+        </nx-accordion-panel>
+        <nx-accordion-panel label="Where can reviewers find project context?" [headingLevel]="4">
+          <p>Open the overview tab for the brief, then check Tasks for the next actions.</p>
+        </nx-accordion-panel>
+        <nx-accordion-panel label="Can I publish a report?" status="Unavailable in preview" [disabled]="true" [headingLevel]="4">
+          <p>Publishing belongs to a later phase.</p>
+        </nx-accordion-panel>
+      </nx-accordion>
+    </article>
+
+    <article class="stack">
+      <h3 class="type-card">Expandable project details</h3>
+      <nx-accordion [multiple]="true" [bulkActions]="true">
+        <nx-accordion-panel label="Delivery scope" status="Approved" [initiallyExpanded]="true" [headingLevel]="4">
+          <span nxIcon>✓</span><p>The sample scope covers pilot onboarding, review, and rollout readiness.</p>
+        </nx-accordion-panel>
+        <nx-accordion-panel label="Review help" [headingLevel]="4">
+          <nx-accordion>
+            <nx-accordion-panel label="What should a handoff include?" [headingLevel]="5">
+              <p>Record the owner, decision date, and any unresolved follow-up before passing the work on.</p>
+            </nx-accordion-panel>
+            <nx-accordion-panel label="How are milestones ordered?" [headingLevel]="5">
+              <p>Milestones appear in chronological order. The current item marks the active review.</p>
+            </nx-accordion-panel>
+          </nx-accordion>
+        </nx-accordion-panel>
+      </nx-accordion>
+    </article>
+  </div>
+
+  <nx-card elevation="flat">
+    <nx-tabs label="Atlas project views" [selectedIndex]="selectedTab" (selectionChange)="selectedTab = $event" [tabs]="[
+      { id: 'overview', label: 'Overview', icon: '◈', template: overview },
+      { id: 'tasks', label: 'Tasks', badge: 3, template: tasks },
+      { id: 'team', label: 'Team', template: team },
+      { id: 'activity', label: 'Activity', template: recent },
+      { id: 'archive', label: 'Archive', disabled: true, template: archive }
+    ]"></nx-tabs>
+    <ng-template #overview><div class="stack"><h3 class="type-card">Atlas rollout overview</h3><p>The team is preparing a pilot before approving the rollout window.</p><nx-badge value="on-track"></nx-badge></div></ng-template>
+    <ng-template #tasks><div class="stack"><h3 class="type-card">Next tasks</h3><ul><li>Confirm the pilot cohort.</li><li>Assign a checklist owner.</li><li>Share the review brief.</li></ul></div></ng-template>
+    <ng-template #team><div class="stack"><h3 class="type-card">Project team</h3><p>Mira Chen leads delivery. Sam Okafor coordinates the pilot, and Alex Rivera owns reporting.</p></div></ng-template>
+    <ng-template #recent><div class="stack"><h3 class="type-card">Activity summary</h3><p>The pilot brief is available and the checklist needs an owner.</p></div></ng-template>
+    <ng-template #archive><p>No archived items.</p></ng-template>
+  </nx-card>
+
+  <div class="timeline-band stack">
+    <h3 class="type-card">Project milestones</h3>
+    <nx-timeline label="Atlas milestones" orientation="horizontal" [events]="milestones"></nx-timeline>
+  </div>
+  <div class="responsive-grid detail-grid">
+    <article class="stack">
+      <h3 class="type-card">Recent activity</h3>
+      <nx-timeline label="Recent project activity" [events]="activity" (actionSelected)="inspect($event)"></nx-timeline>
+      <p class="type-small result" role="status">{{ timelineResult }}</p>
+    </article>
+    <article class="stack">
+      <h3 class="type-card">Delivery workflow</h3>
+      <nx-timeline label="Delivery workflow" [events]="delivery"></nx-timeline>
+    </article>
+  </div>
+</section>

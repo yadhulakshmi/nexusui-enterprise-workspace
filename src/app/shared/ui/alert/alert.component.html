@@ -1,0 +1,9 @@
+<div class="alert" [attr.data-tone]="tone">
+  <span *ngIf="showIcon" class="mark" aria-hidden="true">{{ icons[tone] }}</span>
+  <div class="copy">
+    <p class="type-label">{{ labels[tone] }}<ng-container *ngIf="title"> · {{ title }}</ng-container></p>
+    <p class="type-small">{{ description }}</p>
+  </div>
+  <button *ngIf="dismissible" nxButton variant="icon" size="sm" [label]="'Dismiss ' + labels[tone].toLowerCase() + ' message'"
+    (click)="dismissed.emit()"><span aria-hidden="true">×</span></button>
+</div>

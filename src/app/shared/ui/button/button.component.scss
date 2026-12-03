@@ -1,0 +1,58 @@
+:host {
+  --btn-bg: var(--primary);
+  --btn-hover: var(--primary-hover);
+  --btn-pressed: var(--primary-pressed);
+  --btn-text: var(--on-primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-block-size: 2.75rem;
+  padding-inline: var(--space-4);
+  border: 1px solid var(--btn-border, transparent);
+  border-radius: var(--radius-sm);
+  background: var(--btn-bg);
+  color: var(--btn-text);
+  font: var(--weight-semibold) var(--text-small)/1.3 var(--font-family);
+  cursor: pointer;
+  transition: background-color var(--duration-fast) var(--ease-standard);
+}
+:host(:hover:not(:disabled)) { background: var(--btn-hover); }
+:host(:active:not(:disabled)) { background: var(--btn-pressed); }
+:host(:disabled) { background: var(--disabled); color: var(--on-disabled); cursor: default; }
+:host([data-variant='secondary']) {
+  --btn-bg: var(--primary-tint);
+  --btn-hover: var(--surface-hover);
+  --btn-pressed: var(--disabled);
+  --btn-text: var(--secondary-action-fg);
+}
+:host([data-variant='outline']), :host([data-variant='ghost']), :host([data-variant='icon']) {
+  --btn-bg: transparent;
+  --btn-hover: var(--surface-hover);
+  --btn-pressed: var(--disabled);
+  --btn-text: var(--text);
+}
+:host([data-variant='outline']) { --btn-border: var(--border-control); }
+:host([data-variant='danger']) {
+  --btn-bg: var(--danger-bg);
+  --btn-hover: var(--danger-hover);
+  --btn-pressed: var(--danger-pressed);
+  --btn-text: var(--danger-fg);
+}
+:host([data-size='sm']) { min-block-size: 2rem; padding-inline: var(--space-3); }
+:host([data-size='lg']) { min-block-size: 3rem; padding-inline: var(--space-6); }
+:host([data-variant='icon']) { aspect-ratio: 1; padding-inline: var(--space-2); }
+:host(.full) { inline-size: 100%; }
+
+.icon:empty, .icon[hidden], .spinner[hidden] { display: none; }
+.icon { display: inline-flex; }
+.spinner {
+  inline-size: .9rem;
+  block-size: .9rem;
+  border: 2px solid currentColor;
+  border-inline-end-color: transparent;
+  border-radius: 50%;
+  animation: spin 750ms linear infinite;
+}
+@keyframes spin { to { transform: rotate(1turn); } }
+@media (prefers-reduced-motion: reduce) { .spinner { animation: none; } }

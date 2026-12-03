@@ -1,0 +1,13 @@
+<div class="heading">
+  <div>
+    <div class="title">
+      <h1 *ngIf="level === 1; else section" class="type-page" [attr.id]="headingId || null" [attr.tabindex]="headingId ? -1 : null">{{ title }}</h1>
+      <ng-template #section>
+        <h2 class="type-section" [attr.id]="headingId || null" [attr.tabindex]="headingId ? -1 : null">{{ title }}</h2>
+      </ng-template>
+      <span class="badge"><ng-content select="[nxBadge]"></ng-content></span>
+    </div>
+    <p *ngIf="description">{{ description }}</p>
+  </div>
+  <div class="context-actions"><ng-content select="[nxAction]"></ng-content></div>
+</div>

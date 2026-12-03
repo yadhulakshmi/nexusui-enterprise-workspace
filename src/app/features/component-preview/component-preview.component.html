@@ -1,0 +1,14 @@
+<main class="container container--wide section-space stack">
+  <nx-heading [level]="1" title="UI components" description="Interactive examples for NexusUI pages and workspaces."></nx-heading>
+  <nav class="context-actions" aria-label="Component sections">
+    <a [routerLink]="[]" fragment="cards">Cards and indicators</a>
+    <a [routerLink]="[]" fragment="controls">Buttons and forms</a>
+    <a [routerLink]="[]" fragment="feedback">Feedback and states</a>
+  </nav>
+
+  <app-cards-demo></app-cards-demo>
+  <hr class="section-divider">
+  <app-controls-demo></app-controls-demo>
+  <hr class="section-divider">
+  <app-feedback-demo></app-feedback-demo>
+</main>

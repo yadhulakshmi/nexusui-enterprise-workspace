@@ -1,0 +1,24 @@
+<article *ngIf="model | async as view" class="container container--wide page">
+  <nav class="context-actions" aria-label="Breadcrumb"><a routerLink="/">Home</a><span aria-hidden="true">/</span>
+    <a routerLink="/resources">Resources</a><span aria-hidden="true">/</span><span aria-current="page">{{ view.article?.title || 'Resource not found' }}</span></nav>
+  <ng-container *ngIf="view.article as item; else missing">
+    <header class="hero"><div class="stack"><p class="type-caption">{{ item.category }} · {{ item.type }} · {{ item.minutes }} min read</p>
+      <h1 class="type-page">{{ item.title }}</h1><p>{{ item.summary }}</p></div>
+      <img [src]="item.image" width="500" height="280" alt=""></header>
+    <div class="reading stack">
+      <nav class="panel stack" aria-label="Article contents"><h2 class="type-card">In this guide</h2>
+        <ol><li *ngFor="let section of item.sections"><a [routerLink]="['/resources', item.slug]" [fragment]="section.id">{{ section.title }}</a></li></ol>
+      </nav>
+      <section *ngFor="let section of item.sections" class="stack">
+        <h2 [id]="section.id" tabindex="-1" class="type-section">{{ section.title }}</h2><p>{{ section.text }}</p>
+      </section>
+      <a [routerLink]="item.route" [fragment]="item.fragment">Explore the related product example</a>
+      <section class="panel stack"><h2 class="type-card">Related resources</h2><ul>
+        <li *ngFor="let related of view.related"><a [routerLink]="['/resources', related.slug]">{{ related.title }}</a></li></ul>
+        <a routerLink="/resources">Return to the resource library</a>
+      </section>
+    </div>
+  </ng-container>
+  <ng-template #missing><section class="panel stack"><h1 class="type-page">Resource not found</h1>
+    <p>This guide may have moved or the URL may contain a typo.</p><a routerLink="/resources">Return to the resource library</a></section></ng-template>
+</article>

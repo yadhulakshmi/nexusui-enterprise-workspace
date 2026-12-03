@@ -1,0 +1,24 @@
+<article class="container container--wide page">
+  <header class="hero story">
+    <div class="stack"><h1 class="type-display">About NexusUI</h1><p>An independent frontend portfolio demonstrating how teams could connect project delivery and portfolio intelligence.</p>
+      <div class="context-actions"><a [routerLink]="pages.platform.route">Explore the platform</a><a [routerLink]="pages.features.route">See the feature previews</a></div></div>
+    <img src="assets/public/product-principles.svg" width="500" height="280" alt="">
+  </header>
+  <section class="stack" aria-labelledby="principles" nxReveal="fade">
+    <h2 id="principles" tabindex="-1" class="type-section">Product vision and design principles</h2>
+    <p>The project explores a focused question: how can a workspace make handoffs and delivery risk easier to understand? The demo uses transparent examples and reusable interaction patterns to explore that question.</p>
+    <div class="grid"><article class="panel stack" *ngFor="let item of principles"><h3 class="type-card">{{ item.title }}</h3><p>{{ item.body }}</p></article></div>
+  </section>
+  <section class="panel stack" aria-labelledby="development-journey" nxReveal="fade">
+    <h2 id="development-journey" tabindex="-1" class="type-section">Development journey</h2>
+    <ol class="timeline"><li *ngFor="let milestone of milestones; let last = last"><h3 class="type-card">{{ milestone.phase }}</h3>
+      <p>{{ last ? 'Planned' : 'Implemented' }} · {{ milestone.text }}</p></li></ol>
+  </section>
+  <section class="stack" aria-labelledby="technology">
+    <h2 id="technology" class="type-section">How the demo is built</h2>
+    <nx-accordion><nx-accordion-panel *ngFor="let item of technology" [label]="item.title">{{ item.body }}</nx-accordion-panel></nx-accordion>
+  </section>
+  <section class="panel stack"><h2 class="type-section">Explore the portfolio</h2>
+    <div class="context-actions"><a [routerLink]="pages.resources.route">Read the documentation</a><a [routerLink]="start.route">Create a demo profile</a></div>
+  </section>
+</article>

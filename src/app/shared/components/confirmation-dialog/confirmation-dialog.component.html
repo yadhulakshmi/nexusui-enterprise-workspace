@@ -1,0 +1,7 @@
+<h2 mat-dialog-title>{{ options.title }}</h2>
+<mat-dialog-content [id]="descriptionId">{{ options.description }}</mat-dialog-content>
+<mat-dialog-actions align="end">
+  <button nxButton variant="outline" data-cancel [mat-dialog-close]="false">{{ options.cancelLabel || 'Cancel' }}</button>
+  <button nxButton [variant]="options.variant === 'destructive' ? 'danger' : 'primary'"
+    [mat-dialog-close]="true">{{ options.confirmLabel || 'Confirm' }}</button>
+</mat-dialog-actions>

@@ -1,0 +1,11 @@
+@use '../support-pages' as support;
+@include support.layout;
+@include support.controls;
+.contact-layout,.field { display:grid; gap:var(--space-2); }
+.contact-layout { gap:var(--space-4); align-items:flex-start; }
+textarea { resize:vertical; }
+.error { color:var(--danger-fg); overflow-wrap:anywhere; }
+[aria-invalid='true'] { border-color:var(--danger-fg); }
+[role='status'] { padding:var(--space-2); border-inline-start:3px solid var(--success-fg); background:var(--surface-hover); }
+.primary { color:var(--on-primary); background:var(--primary); }
+@media (min-width:58rem) { .contact-layout { grid-template-columns:minmax(0,3fr) minmax(0,2fr); } }

@@ -1,0 +1,26 @@
+<nx-card [interactive]="true">
+  <div class="stack project">
+    <img *ngIf="project.illustration" class="illustration" [src]="project.illustration" alt="">
+    <div class="top">
+      <div>
+        <p class="type-label category">{{ project.category }}</p>
+        <h3 class="type-card"><button class="title" type="button" (click)="selected.emit(project)">{{ project.title }}</button></h3>
+      </div>
+      <button nxButton variant="icon" size="sm" [label]="'Favorite ' + project.title"
+        [attr.aria-pressed]="project.favorite" (click)="toggleFavorite()">
+        <svg nxLeading width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="m12 2 3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z"
+            [attr.fill]="project.favorite ? 'currentColor' : 'none'" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+        </svg>
+      </button>
+    </div>
+    <p class="description">{{ project.description }}</p>
+    <div class="chips"><nx-badge [value]="project.status"></nx-badge><nx-badge [value]="project.health"></nx-badge></div>
+    <nx-progress size="sm" [value]="project.progress" [showLabel]="true" [label]="project.title + ' progress'"></nx-progress>
+    <div class="footer">
+      <p class="type-caption">Due <time [attr.datetime]="project.dueDate">{{ project.dueDate | date:'mediumDate' }}</time></p>
+      <nx-avatar-group [people]="project.team" [maxVisible]="3"></nx-avatar-group>
+    </div>
+    <div class="actions"><ng-content select="[nxAction]"></ng-content></div>
+  </div>
+</nx-card>

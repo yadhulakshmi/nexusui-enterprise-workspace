@@ -1,0 +1,8 @@
+@use '../support-pages' as support;
+@include support.layout;
+.story { text-align:center; justify-items:center; grid-template-columns:minmax(0,1fr); }
+.story .context-actions { justify-content:center; }
+.timeline { display:grid; gap:var(--space-3); list-style:none; padding:0; margin:0; }
+.timeline li { padding-inline-start:var(--space-3); border-inline-start:3px solid var(--primary); }
+.timeline li:last-child { border-inline-start-style:dashed; }
+.timeline li { border-block-end:1px solid var(--border); padding-block-end:var(--space-2); }

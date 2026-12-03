@@ -1,0 +1,18 @@
+<div class="panel">
+  <div *ngFor="let group of category.groups">
+    <p class="type-label">{{ group.title }}</p>
+    <ul>
+      <li *ngFor="let link of group.links">
+        <a [routerLink]="link.route" [fragment]="link.fragment" routerLinkActive="active"
+          [routerLinkActiveOptions]="match" [ariaCurrentWhenActive]="link.fragment ? 'location' : 'page'">
+          <span aria-hidden="true">{{ link.icon }}</span>
+          <span><strong>{{ link.label }}</strong><small>{{ link.description }}</small></span>
+        </a>
+      </li>
+    </ul>
+  </div>
+  <aside *ngIf="category.featured as featured">
+    <img [src]="featured.image" alt="" width="320" height="180" loading="lazy">
+    <p>{{ featured.text }}</p>
+  </aside>
+</div>

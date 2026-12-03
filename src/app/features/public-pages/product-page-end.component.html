@@ -1,0 +1,14 @@
+<section class="stack" aria-labelledby="product-faq">
+  <h2 id="product-faq" class="type-section">Common questions</h2>
+  <nx-accordion>
+    <nx-accordion-panel *ngFor="let item of questions" [label]="item.question">
+      <p>{{ item.answer }}</p>
+    </nx-accordion-panel>
+  </nx-accordion>
+  <a [routerLink]="faq.route">View all FAQs</a>
+</section>
+<section class="cta stack" aria-labelledby="product-next">
+  <h2 id="product-next" class="type-section">Try the workspace with a demo profile</h2>
+  <p>Choose a fictional identity, save a workspace configuration, and review the synthetic portfolio.</p>
+  <div class="context-actions"><a class="primary" [routerLink]="start.route">{{ start.label }}</a><a [routerLink]="next.route">{{ next.label }}</a></div>
+</section>

@@ -1,0 +1,47 @@
+<section class="stack" aria-labelledby="cards">
+  <nx-heading headingId="cards" title="Cards and indicators"></nx-heading>
+
+  <div class="responsive-grid features">
+    <nx-feature-card title="Plan a rollout" description="Organize milestones, ownership, and dates.">
+      <img nxGraphic src="assets/ui/projects.svg" width="112" height="73" alt="">
+      <button nxAction nxButton size="sm" variant="outline" (click)="activity = 'Rollout planning selected.'">View planning</button>
+    </nx-feature-card>
+    <nx-feature-card layout="split" title="Explore delivery data" description="Review progress and spot reporting gaps.">
+      <img nxGraphic src="assets/ui/data.svg" width="128" height="83" alt="">
+      <button nxAction nxButton size="sm" variant="ghost" (click)="activity = 'Delivery data selected.'">View metrics</button>
+    </nx-feature-card>
+  </div>
+
+  <div class="responsive-grid">
+    <nx-kpi-card label="Tasks shipped" [value]="142" trend="up" [change]="12.4" description="vs. last month" [sparkline]="volume">
+      <svg nxIcon width="21" height="21" viewBox="0 0 24 24" aria-hidden="true"><path d="m4 12 5 5L20 6" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+    </nx-kpi-card>
+    <nx-kpi-card label="Cycle time" [value]="6.2" suffix=" days" trend="down" [change]="8" description="Median delivery time" [sparkline]="cycle"></nx-kpi-card>
+    <nx-kpi-card label="Forecast accuracy" [value]="null" description="Waiting for this month’s rollup"></nx-kpi-card>
+  </div>
+
+  <div class="responsive-grid projects">
+    <nx-project-card *ngFor="let project of projects; trackBy: trackProject" [project]="project"
+      (selected)="select($event)" (favoriteChange)="favorite($event)">
+      <button nxAction nxButton size="sm" variant="outline" (click)="activity = 'Details requested for ' + project.title + '.'">View details</button>
+    </nx-project-card>
+  </div>
+  <p role="status" class="type-small activity">{{ activity }}</p>
+
+  <div class="responsive-grid">
+    <nx-card elevation="flat">
+      <div class="stack labels">
+        <h3 class="type-card">Project status and health</h3>
+        <div class="context-actions"><nx-badge *ngFor="let status of statuses" [value]="status"></nx-badge></div>
+        <div class="context-actions"><nx-badge *ngFor="let state of health" [value]="state"></nx-badge></div>
+      </div>
+    </nx-card>
+    <nx-card elevation="flat">
+      <div class="stack labels">
+        <h3 class="type-card">Task priorities and teams</h3>
+        <div class="context-actions"><nx-badge *ngFor="let priority of priorities" [value]="priority"></nx-badge></div>
+        <div class="context-actions"><nx-avatar [person]="people[0]" size="lg"></nx-avatar><nx-avatar-group [people]="people" [maxVisible]="3"></nx-avatar-group></div>
+      </div>
+    </nx-card>
+  </div>
+</section>

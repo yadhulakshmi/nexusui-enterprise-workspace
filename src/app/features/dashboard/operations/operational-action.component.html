@@ -1,0 +1,49 @@
+<section class="panel stack" aria-labelledby="action-center">
+  <h2 id="action-center" tabindex="-1" class="type-section">Action center</h2>
+  <p>Passed targets come first, followed by health and capacity concerns, then approaching work.</p>
+  <div class="context-actions">
+    <label>Attention category <select #kindSelect (change)="filter(kindSelect.value, priority)">
+      <option value="" [selected]="!kind">All categories</option><option *ngFor="let item of kinds" [selected]="item === kind">{{ item }}</option>
+      <option *ngIf="showCapacity" [selected]="kind === 'Capacity'">Capacity</option>
+    </select></label>
+    <label>Priority <select #prioritySelect (change)="filter(kind, prioritySelect.value)">
+      <option value="">All priorities</option><option *ngFor="let item of priorities" [value]="item">{{ item | titlecase }}</option>
+    </select></label>
+  </div>
+  <p role="status">{{ actions.length }} attention items</p>
+  <p *ngIf="!actions.length">No attention items match these filters.</p>
+  <ul class="rows">
+    <li *ngFor="let item of actions | slice:0:limit; trackBy: trackItem">
+      <details><summary><strong>{{ item.title }}</strong><span>{{ item.kind }} · {{ item.priority ? (item.priority | titlecase) : 'Capacity flag' }}</span></summary>
+        <p>{{ item.project }} · {{ item.date | date:'mediumDate':'UTC' }} UTC</p>
+        <p *ngIf="item.kind === 'Task'"><a [routerLink]="[taskPath,item.id.slice(5)]">Open task {{ item.title }}</a></p>
+        <ul><li *ngFor="let reason of item.reasons">{{ reason }}</li></ul>
+      </details>
+    </li>
+  </ul>
+  <button *ngIf="actions.length > 5" type="button" (click)="limit = limit === 5 ? actions.length : 5">
+    {{ limit === 5 ? 'Show all attention items' : 'Show fewer attention items' }}
+  </button>
+</section>
+
+<section class="panel stack" aria-labelledby="upcoming-deadlines">
+  <h2 id="upcoming-deadlines" tabindex="-1" class="type-section">Upcoming deadlines</h2>
+  <p>Includes today and the following days in the selected UTC window. Passed targets are listed in the action center.</p>
+  <div class="context-actions" role="group" aria-label="Deadline window">
+    <button *ngFor="let count of windows" type="button" [attr.aria-pressed]="days === count" (click)="window(count)">{{ count }} days</button>
+  </div>
+  <p role="status">{{ deadlines.length }} upcoming items</p>
+  <p *ngIf="!deadlines.length">No open deadlines in this window.</p>
+  <ul class="rows">
+    <li *ngFor="let item of deadlines | slice:0:deadlineLimit; trackBy: trackItem">
+      <strong *ngIf="item.kind !== 'Task'">{{ item.title }}</strong><a *ngIf="item.kind === 'Task'" [routerLink]="[taskPath,item.id.slice(5)]">{{ item.title }}</a>
+      <p class="type-caption">{{ item.kind }} · {{ item.project }} · {{ item.priority | titlecase }} priority · {{ item.status | titlecase }}</p>
+      <p><time [attr.datetime]="item.date">{{ item.date | date:'mediumDate':'UTC' }}</time> ·
+        {{ item.remaining === 0 ? 'Due today' : item.remaining + ' days remaining' }}
+        <span *ngIf="item.remaining <= 2"> · Near-term deadline</span></p>
+    </li>
+  </ul>
+  <button *ngIf="deadlines.length > 5" type="button" (click)="deadlineLimit = deadlineLimit === 5 ? deadlines.length : 5">
+    {{ deadlineLimit === 5 ? 'Show all deadlines' : 'Show fewer deadlines' }}
+  </button>
+</section>

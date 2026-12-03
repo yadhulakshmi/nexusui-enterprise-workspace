@@ -1,0 +1,51 @@
+<section class="container container--wide section-space stack" aria-labelledby="demo">
+  <h2 class="type-section" id="demo" tabindex="-1">Explore a sample workspace</h2>
+  <p>Switch views to see how the same work looks from a project, task, team, or reporting perspective. All examples use synthetic data.</p>
+  <div class="demo">
+    <nx-tabs label="Product demo views" [selectedIndex]="selectedTab" (selectionChange)="selectedTab = $event" [tabs]="[
+      { id: 'projects', label: 'Projects', template: projectView },
+      { id: 'tasks', label: 'Tasks', template: taskView },
+      { id: 'teams', label: 'Teams', template: teamView },
+      { id: 'analytics', label: 'Analytics', template: reportView }
+    ]"></nx-tabs>
+  </div>
+  <ng-template #projectView>
+    <div class="responsive-grid">
+      <nx-project-card *ngFor="let project of projects" [project]="project" (selected)="select($event)" (favoriteChange)="favorite($event)"></nx-project-card>
+    </div>
+    <p class="type-small summary" role="status">{{ selected.title }} · {{ selected.id === 'atlas' ? 'Pilot review on Feb 11' : 'Readiness review on Feb 19' }}</p>
+  </ng-template>
+  <ng-template #taskView>
+    <div class="context-actions filter">
+      <h3 class="type-card">Task board</h3>
+      <button nxButton variant="outline" size="sm" [attr.aria-pressed]="urgentOnly" (click)="urgentOnly = !urgentOnly">Urgent only</button>
+    </div>
+    <div class="responsive-grid board">
+      <article *ngFor="let column of columns" class="lane stack">
+        <h4 class="type-label">{{ column.name }}</h4>
+        <div *ngFor="let task of visibleTasks(column)" class="ticket stack">
+          <p>{{ task.title }}</p>
+          <nx-badge [value]="task.priority"></nx-badge>
+          <div class="context-actions"><nx-avatar [person]="task.assignee" size="sm"></nx-avatar><time class="type-caption" [attr.datetime]="task.date">{{ task.due }}</time></div>
+        </div>
+        <p class="type-caption" *ngIf="!visibleTasks(column).length">No urgent tasks.</p>
+      </article>
+    </div>
+  </ng-template>
+  <ng-template #teamView>
+    <div class="context-actions filter"><h3 class="type-card">Rollout team</h3><nx-avatar-group [people]="team" [maxVisible]="3"></nx-avatar-group></div>
+    <div class="responsive-grid">
+      <article *ngFor="let person of team; let index = index" class="lane stack">
+        <div class="context-actions"><nx-avatar [person]="person"></nx-avatar><div><p class="type-label">{{ person.name }}</p><p class="type-caption">{{ roles[index] }} · {{ availability[index] }}</p></div></div>
+        <nx-progress [value]="workload[index]" [showLabel]="true" [label]="person.name + ' work allocation'"></nx-progress>
+      </article>
+    </div>
+  </ng-template>
+  <ng-template #reportView>
+    <div class="responsive-grid">
+      <nx-kpi-card label="On-time completion" [value]="92" suffix="%" trend="up" [change]="8" [sparkline]="activityTrend" description="Sample weekly report"></nx-kpi-card>
+      <nx-kpi-card label="Milestones delivered" [value]="12" trend="up" [change]="9" description="Sample reporting window"></nx-kpi-card>
+    </div>
+    <app-landing-report class="summary"></app-landing-report>
+  </ng-template>
+</section>

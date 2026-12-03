@@ -1,0 +1,6 @@
+@use './public-visuals' as visuals;
+
+:host { display:grid; gap:var(--space-7); }
+.cta { padding:clamp(var(--space-4),5vw,var(--space-8)); border:1px solid var(--border); border-radius:var(--radius-lg); background:linear-gradient(140deg,var(--primary-tint),var(--surface)); }
+a { color:var(--secondary-action-fg); text-underline-offset:.2em; }
+.primary { @include visuals.primary-link; }

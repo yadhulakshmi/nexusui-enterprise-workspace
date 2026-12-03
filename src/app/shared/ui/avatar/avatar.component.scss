@@ -1,0 +1,26 @@
+:host { display: inline-flex; }
+.avatar {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  border-radius: 50%;
+  inline-size: 2.5rem;
+  aspect-ratio: 1;
+  background: var(--tone-bg);
+  color: var(--tone-fg);
+  font: var(--weight-bold) var(--text-caption)/1 var(--font-family);
+}
+.avatar[data-size='sm'] { inline-size: 2rem; }
+.avatar[data-size='lg'] { inline-size: 3.25rem; font-size: var(--text-body); }
+img { inline-size: 100%; block-size: 100%; border-radius: inherit; object-fit: cover; }
+.presence {
+  position: absolute;
+  inset: auto 0 0 auto;
+  inline-size: .7rem;
+  aspect-ratio: 1;
+  border: 2px solid var(--surface);
+  border-radius: 50%;
+  background: var(--text-secondary);
+}
+[data-presence='online'] { background: var(--success-fg); }
+[data-presence='away'] { background: var(--warning-fg); }

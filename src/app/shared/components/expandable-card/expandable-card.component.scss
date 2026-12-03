@@ -1,0 +1,10 @@
+:host { display: block; min-inline-size: 0; }
+summary { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-2); cursor: pointer; list-style: none; }
+summary::-webkit-details-marker { display: none; }
+summary > :first-child { flex: 1; overflow-wrap: anywhere; }
+.hint { color: var(--text-secondary); }
+.less, details[open] .more { display: none; }
+details[open] .less { display: inline; }
+svg { color: var(--primary); transition: transform var(--duration-normal) var(--ease-standard); }
+details[open] svg { transform: rotate(180deg); }
+.content { padding-block-start: var(--space-3); }

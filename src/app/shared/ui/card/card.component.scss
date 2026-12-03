@@ -1,0 +1,17 @@
+:host {
+  display: block;
+  min-inline-size: 0;
+  padding: var(--space-5);
+  border: 1px solid transparent;
+  border-radius: var(--radius-lg);
+  background: var(--card-surface, var(--surface));
+  box-shadow: var(--elevation-low);
+}
+:host([data-padding='none']) { padding: 0; }
+:host([data-padding='compact']) { padding: var(--space-3); }
+:host(.bordered) { border-color: var(--card-edge, var(--border)); }
+:host([data-elevation='flat']) { box-shadow: none; }
+:host([data-elevation='raised']), :host(.interactive:hover), :host(.interactive:focus-within) {
+  box-shadow: var(--elevation-raised);
+}
+:host(.interactive) { transition: box-shadow var(--duration-normal) var(--ease-standard); }

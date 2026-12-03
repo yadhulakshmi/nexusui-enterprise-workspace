@@ -1,0 +1,48 @@
+# Build and test output
+/dist/
+/tmp/
+/out-tsc/
+/bazel-out/
+/.angular/
+/coverage/
+/.nyc_output/
+/.sass-cache/
+/.cache/
+
+# Dependencies and diagnostics
+/node_modules/
+*.log
+*.tmp
+/typings/
+/connect.lock
+
+# Local environment and credentials
+.env
+.env.*
+!.env.example
+!.env.sample
+/.npmrc
+/.aws/
+/.codex/
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Editor settings and local history
+.idea/
+.project
+.classpath
+.c9/
+*.launch
+.settings/
+*.sublime-workspace
+.vscode/*
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+.history/
+
+# System files
+.DS_Store
+Thumbs.db

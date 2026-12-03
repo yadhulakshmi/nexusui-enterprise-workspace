@@ -1,0 +1,5 @@
+.features { --grid-min: 20rem; }
+.projects { --grid-min: 19rem; }
+.labels { --stack-gap: var(--space-2); }
+.activity { color: var(--text-secondary); }
+.activity:empty { position: absolute; }

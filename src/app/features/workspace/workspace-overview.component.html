@@ -1,0 +1,36 @@
+<div *ngIf="context | async as active" class="container container--wide overview stack">
+  <p *ngIf="active.storageIssue" role="status" class="type-small">This configuration is available for the current app run. Browser storage could not be updated.</p>
+  <nx-dashboard-preview [context]="active"></nx-dashboard-preview>
+  <details class="workspace-details">
+    <summary>Workspace identity and saved preferences</summary>
+    <div class="responsive-grid">
+    <nx-card>
+      <h2 class="type-card">Workspace identity</h2>
+      <dl>
+        <dt>Name</dt><dd>{{ active.configuration.workspace.name }}</dd>
+        <dt>Identifier</dt><dd>{{ active.identifier }}</dd>
+        <dt>Organization</dt><dd>{{ active.configuration.workspace.organization }}</dd>
+        <dt>Industry</dt><dd>{{ active.configuration.workspace.industry }}</dd>
+        <dt>Identity color</dt><dd>{{ active.configuration.workspace.identity }}</dd>
+        <dt>Your demo role</dt><dd>{{ active.role }}</dd>
+      </dl>
+    </nx-card>
+    <nx-card>
+      <h2 class="type-card">Saved preferences</h2>
+      <dl>
+        <dt>Methodology</dt><dd>{{ active.configuration.methodology }}</dd>
+        <dt>Project template</dt><dd>{{ active.configuration.template }}</dd>
+        <dt>Preferred view</dt><dd>{{ active.configuration.preferences.view }}</dd>
+        <dt>Theme preference at setup</dt><dd>{{ active.configuration.preferences.theme | titlecase }}</dd>
+        <dt>Date format and week start</dt><dd>{{ active.configuration.preferences.dateFormat }} · {{ active.configuration.preferences.weekStart }}</dd>
+        <dt>Notifications</dt><dd>{{ active.configuration.preferences.notifications ? 'On' : 'Off' }}</dd>
+        <dt>Landing preference</dt><dd>{{ active.configuration.preferences.landing || 'Default' }}</dd>
+      </dl>
+    </nx-card>
+    </div>
+    <div class="context-actions workspace-links">
+      <a routerLink="/auth/welcome">Demo session details</a>
+      <a routerLink="/">Return to website</a>
+    </div>
+  </details>
+</div>

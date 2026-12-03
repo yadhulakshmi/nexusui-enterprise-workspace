@@ -1,0 +1,43 @@
+<article class="container container--wide page">
+  <header class="hero">
+    <div class="stack">
+      <h1 class="type-display">Frequently asked questions</h1>
+      <p>Find answers about demo accounts, workspace setup, and the product examples you can try.</p>
+      <label for="faq-search">Search questions and answers</label>
+      <div class="context-actions">
+        <div class="search-field">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="m15 15 5 5"/></svg>
+          <input #search id="faq-search" type="search" [value]="query" (input)="filter(search.value)">
+        </div>
+        <button type="button" (click)="filter(''); search.focus()">Clear search</button>
+      </div>
+      <div class="context-actions" aria-label="Popular topics" role="group">
+        <button *ngFor="let topic of ['Getting started', 'Workspace setup', 'Data and privacy']" type="button"
+          [attr.aria-pressed]="category === topic" (click)="filter(query, category === topic ? '' : topic)">{{ topic }}</button>
+      </div>
+    </div>
+    <img src="assets/public/help-index.svg" width="500" height="280" alt="">
+  </header>
+  <section class="stack" aria-labelledby="faq-library">
+    <h2 id="faq-library" tabindex="-1" class="type-section">Help topics</h2>
+    <div class="context-actions">
+      <label for="faq-category">Category</label>
+      <select id="faq-category" #topic (change)="filter(query, topic.value)">
+        <option value="" [selected]="!category">All topics</option>
+        <option *ngFor="let item of topics" [value]="item" [selected]="category === item">{{ item }}</option>
+      </select>
+      <button type="button" (click)="filter('', '')">Reset filters</button>
+    </div>
+    <p role="status">{{ count }} {{ count === 1 ? 'question' : 'questions' }} found</p>
+    <p *ngIf="!count">No questions match. Try a different term or reset the filters.</p>
+    <section *ngFor="let group of groups" class="panel stack">
+      <h3 class="type-card">{{ group.category }}</h3>
+      <nx-accordion [multiple]="true" [bulkActions]="true">
+        <nx-accordion-panel *ngFor="let entry of group.entries" [label]="entry.question">{{ entry.answer }}</nx-accordion-panel>
+      </nx-accordion>
+    </section>
+  </section>
+  <section class="panel stack"><h2 class="type-section">Continue exploring</h2>
+    <ul class="grid"><li *ngFor="let link of links"><a [routerLink]="link.route">{{ link.label }}</a><p>{{ link.description }}</p></li></ul>
+  </section>
+</article>

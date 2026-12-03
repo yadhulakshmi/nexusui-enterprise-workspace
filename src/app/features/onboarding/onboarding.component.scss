@@ -1,0 +1,23 @@
+.top { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:var(--space-2); padding-block:var(--space-3); }
+.setup { display:grid; gap:var(--space-4); align-items:start; padding-block:var(--space-3) var(--space-7); }
+.story, .panel { padding:clamp(var(--space-3),3vw,var(--space-6)); border:1px solid var(--border); border-radius:var(--radius-lg); }
+.story { background:linear-gradient(145deg,#201e4b,#403078 65%,#164e63); color:#f1f5ff; }
+.story img { display:none; block-size:auto; }
+.story[data-stage='3'], .story[data-stage='4'] { background:linear-gradient(145deg,#1e2455,#312e81 65%,#155e75); }
+.panel { min-inline-size:0; background:var(--surface); box-shadow:var(--elevation-raised); }
+@supports (background:color-mix(in srgb,white,transparent)) { .panel { background:color-mix(in srgb,var(--surface) 95%,transparent); } }
+.progress, .fields { --stack-gap:var(--space-2); }
+.controls { border-block-start:1px solid var(--border); padding-block-start:var(--space-3); }
+label { font-size:var(--text-small); font-weight:var(--weight-semibold); }
+label .field-control { margin-block-start:var(--space-1); }
+.check input { accent-color:var(--primary); }
+.error { color:var(--danger-fg); }
+.identity, .teammate, .summary > div { padding:var(--space-3); border:1px solid var(--border); border-radius:var(--radius-md); overflow-wrap:anywhere; }
+.identity { background:var(--primary-tint); border-inline-start:4px solid var(--brand-primary); }
+.identity[data-color='Violet'] { border-inline-start-color:var(--brand-secondary); }
+.identity[data-color='Cyan'] { border-inline-start-color:var(--brand-accent); }
+.teammate { min-inline-size:0; margin:0; }
+.summary h3 { font-size:var(--text-body); }
+@media (min-width:52rem) { .setup { grid-template-columns:minmax(0,3fr) minmax(0,7fr); } .story img { display:block; } }
+@media (prefers-reduced-motion:no-preference) { .story { background-size:125% 125%; animation:settle 1s var(--ease-standard) both; } }
+@keyframes settle { from { background-position:0 0; } to { background-position:35% 30%; } }

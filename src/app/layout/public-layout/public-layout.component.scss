@@ -1,0 +1,27 @@
+:host { display:block; }
+main { overflow-wrap:anywhere; }
+header { position:sticky; inset-block-start:0; z-index:var(--layer-sticky); padding-block:var(--space-2); }
+.bar { position:relative; justify-content:space-between; flex-wrap:wrap; gap:var(--space-2); padding:var(--space-2) var(--space-3); border:1px solid var(--border); border-radius:var(--radius-lg); background:var(--surface); box-shadow:var(--elevation-raised); }
+.brand { max-inline-size:48%; }
+.brand img { max-inline-size:100%; block-size:auto; }
+.menu { display:none; flex:1 0 100%; }
+.menu.open { display:grid; gap:var(--space-2); max-block-size:calc(100dvh - 5rem); overflow:auto; padding:var(--space-1); }
+ul { display:grid; gap:var(--space-1); list-style:none; margin:0; padding:0; }
+.entry a,.actions a,.disclosure { padding:var(--space-2); border-radius:var(--radius-sm); color:var(--text); text-decoration:none; font-size:var(--text-small); }
+.entry a:hover,.entry a.active,.actions a:hover,.disclosure:hover { background:var(--surface-hover); }
+.entry a.active { color:var(--secondary-action-fg); text-decoration:underline; text-underline-offset:.35em; }
+.disclosure { border:0; background:transparent; min-inline-size:2.75rem; min-block-size:2.75rem; cursor:pointer; }
+.dropdown { background:var(--surface); }
+.actions .start { background:var(--primary); color:var(--on-primary); }
+.skip { position:fixed; z-index:calc(var(--layer-sticky) + 1); inset:0 auto auto 0; padding:var(--space-2); background:var(--surface); transform:translateY(-200%); }
+.skip:focus { transform:none; }
+@media (min-width:72rem) {
+  .menu-toggle { display:none; }
+  .menu,.menu.open { display:flex; align-items:center; justify-content:space-between; gap:var(--space-2); flex:1; overflow:visible; padding:0; }
+  .brand { max-inline-size:9rem; }
+  @supports (backdrop-filter:blur(10px)) {
+    .bar { background:color-mix(in srgb,var(--surface) 94%,transparent); backdrop-filter:blur(10px); }
+  }
+  ul { display:flex; }
+  .dropdown { position:absolute; inset:100% 0 auto; border:1px solid var(--border); border-radius:var(--radius-lg); box-shadow:var(--elevation-raised); max-block-size:70vh; overflow:auto; }
+}

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 350">
+  <defs><pattern id="grid" width="28" height="28" patternUnits="userSpaceOnUse"><path d="M0 28V0h28" fill="none" stroke="#a5b4fc" stroke-opacity=".23"/></pattern></defs>
+  <rect x="18" y="22" width="524" height="306" rx="24" fill="url(#grid)" stroke="#818cf8"/>
+  <ellipse cx="280" cy="175" rx="224" ry="110" transform="rotate(-12 280 175)" fill="none" stroke="#818cf8" stroke-dasharray="5 9"/>
+  <path d="M109 88c88 0 93 87 171 87s117-14 172-87M91 242c84-2 106-67 189-67s106 90 188 100" fill="none" stroke="#a5f3fc" stroke-width="2" stroke-dasharray="6 8"/>
+  <path d="M280 106l59 34v70l-59 34-59-34v-70z" fill="#343371" stroke="#c4b5fd" stroke-width="2"/>
+  <path d="M257 195v-41l46 42v-42m-46 21h46" stroke="#e0e7ff" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  <g fill="#a5f3fc"><circle cx="109" cy="88" r="7"/><circle cx="452" cy="88" r="7"/><circle cx="91" cy="242" r="7"/><circle cx="468" cy="275" r="7"/></g>
+  <g fill="none" stroke="#c4b5fd"><circle cx="109" cy="88" r="15"/><circle cx="452" cy="88" r="15"/><circle cx="91" cy="242" r="15"/><circle cx="468" cy="275" r="15"/></g>
+</svg>

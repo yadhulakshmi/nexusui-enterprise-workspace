@@ -1,0 +1,46 @@
+@use 'tokens' as t;
+
+:root {
+  @each $name, $color in t.$brand {
+    --brand-#{$name}: #{$color};
+  }
+
+  @each $step, $value in t.$spacing {
+    --space-#{$step}: #{$value};
+  }
+
+  --font-family: #{t.$font-family};
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+  --line-tight: 1.15;
+  --line-heading: 1.3;
+  --line-body: 1.6;
+  --text-display: clamp(2.5rem, 1.75rem + 4vw, 5rem);
+  --text-page: clamp(1.75rem, 1.4rem + 1.4vw, 2.5rem);
+  --text-section: clamp(1.25rem, 1.12rem + 0.5vw, 1.6rem);
+  --text-subheading: clamp(1.125rem, 1.05rem + 0.35vw, 1.375rem);
+  --text-card: 1.0625rem;
+  --text-body: 1rem;
+  --text-small: 0.875rem;
+  --text-caption: 0.8125rem;
+  --text-stat: clamp(2rem, 1.3rem + 2vw, 3rem);
+  --radius-sm: 0.5rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1.125rem;
+  --border-width: 1px;
+  --elevation-flat: none;
+  --elevation-low: var(--shadow-sm);
+  --elevation-raised: var(--shadow-md);
+  --elevation-floating: var(--shadow-lg);
+  --container-reading: 46rem;
+  --container: 72rem;
+  --container-wide: 88rem;
+  --duration-fast: 140ms;
+  --duration-normal: 220ms;
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --layer-raised: 1;
+  --layer-sticky: 10;
+  --layer-overlay: 1000;
+}

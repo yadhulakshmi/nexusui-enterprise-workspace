@@ -1,0 +1,49 @@
+<section class="container container--wide section-space split" aria-labelledby="workflow">
+  <div class="stack">
+    <h2 id="workflow" class="type-section" tabindex="-1">How NexusUI works</h2>
+    <p>Follow an illustrative delivery cycle from workspace setup through the final review.</p>
+    <a [routerLink]="pages['how-it-works'].route">See how it works</a>
+    <figure class="workflow-visual" nxReveal="fade">
+      <img src="assets/interactions/workflow.svg" alt="A review checkpoint connects three workflow stages." width="480" height="300" loading="lazy">
+      <svg class="workflow-link" viewBox="0 0 360 30" aria-hidden="true">
+        <path d="M12 15h336" fill="none" stroke="currentColor" stroke-dasharray="5 8"/>
+        <circle cx="12" cy="15" r="4"/><circle cx="180" cy="15" r="5"/><circle cx="348" cy="15" r="4"/>
+        <path class="workflow-sweep" d="M12 15h336" pathLength="1" fill="none" stroke="currentColor" stroke-width="2"/>
+      </svg>
+    </figure>
+  </div>
+  <nx-timeline label="Illustrative delivery cycle" [events]="workflow"></nx-timeline>
+</section>
+<section class="stories section-space" aria-labelledby="stories">
+  <div class="container container--reading stack">
+    <h2 id="stories" class="type-section" tabindex="-1">How teams might use NexusUI</h2>
+    <p>Fictional testimonials illustrating possible workflows.</p>
+    <nx-carousel label="Fictional testimonials" presentation="showcase" [slides]="stories" [slideTemplate]="story"></nx-carousel>
+    <ng-template #story let-item>
+      <figure>
+        <blockquote>“{{ item.quote }}”</blockquote>
+        <figcaption class="context-actions"><nx-avatar [person]="item.person" [decorative]="true"></nx-avatar><div><strong>{{ item.person.name }}</strong><p class="type-caption">{{ item.role }}</p></div></figcaption>
+      </figure>
+    </ng-template>
+  </div>
+</section>
+<section class="container section-space split" aria-labelledby="faq">
+  <div class="stack"><h2 id="faq" class="type-section" tabindex="-1">Frequently asked questions</h2><p>What you can explore today and what’s planned for the workspace.</p></div>
+  <nx-accordion>
+    <nx-accordion-panel *ngFor="let item of faqs; let first = first" [label]="item.question" [initiallyExpanded]="first">
+      <p>{{ item.answer }}</p>
+    </nx-accordion-panel>
+  </nx-accordion>
+</section>
+<section class="container container--wide section-space" aria-labelledby="access">
+  <div class="cta stack">
+    <h2 id="access" class="type-section" tabindex="-1">Explore what a connected workspace can look like</h2>
+    <p>Try a fictional demo identity, set up a sample workspace, or explore the workspace examples.</p>
+    <div class="context-actions">
+      <a class="primary" routerLink="/auth/register">Create a demo profile</a>
+      <a routerLink="/" fragment="demo">Explore the workspace demo</a>
+      <a [routerLink]="pages.faq.route">View all FAQs</a>
+      <a [routerLink]="pages.resources.route">Browse resources</a>
+    </div>
+  </div>
+</section>

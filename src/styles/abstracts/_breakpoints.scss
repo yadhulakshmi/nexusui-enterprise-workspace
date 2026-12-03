@@ -1,0 +1,9 @@
+@use 'sass:map';
+
+$widths: (tablet: 40rem, desktop: 64rem, wide: 90rem);
+
+@mixin up($size) {
+  @media (min-width: map.get($widths, $size)) {
+    @content;
+  }
+}

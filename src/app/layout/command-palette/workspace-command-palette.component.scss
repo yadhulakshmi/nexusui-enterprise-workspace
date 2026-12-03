@@ -1,0 +1,4 @@
+@use '../../../styles/abstracts/workspace-controls' as controls;
+@include controls.list;
+input { flex:1 1 12rem; min-inline-size:0; inline-size:100%; }
+.context-actions, h3 { margin-block:var(--space-2); }

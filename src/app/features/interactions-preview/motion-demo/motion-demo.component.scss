@@ -1,0 +1,20 @@
+@use '../../../../styles/abstracts/breakpoints' as bp;
+
+.statistics { padding: var(--space-4); border-block: 1px solid var(--border); background: var(--primary-tint); }
+dl { margin: 0; --grid-min: 12rem; }
+dd { margin: 0; color: var(--secondary-action-fg); }
+.disclosures { --grid-min: 18rem; align-items: start; }
+nx-expandable-card button { margin-block-start: var(--space-3); }
+.diagram {
+  display: grid;
+  gap: var(--space-4);
+  align-items: center;
+  padding: var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  box-shadow: var(--elevation-low);
+}
+.diagram img { inline-size: 100%; max-inline-size: 30rem; block-size: auto; border-radius: var(--radius-md); }
+.diagram p, .result { color: var(--text-secondary); }
+.result:empty { position: absolute; }
+@include bp.up(tablet) { .diagram { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

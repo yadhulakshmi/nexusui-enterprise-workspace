@@ -1,0 +1,56 @@
+<article class="container container--wide page stack">
+  <header class="panel hero stack"><h1 class="type-page">{{ approvals ? 'Timesheet approvals' : 'Timesheets' }}</h1>
+    <p>Manage integer-minute work entries for fictional members in a Monday to Sunday UTC week.</p>
+    <div class="context-actions"><a routerLink="/workspace/analytics/timesheets">Time analytics</a><a [routerLink]="approvals ? '/workspace/timesheets' : '/workspace/timesheets/approvals'">{{ approvals ? 'Timesheets' : 'Review submissions' }}</a></div></header>
+  <div *ngIf="!approvals" class="context-actions">
+    <label>Managed work profile <select #person (change)="chooseMember(person.value)"><option value="">Choose member</option>
+      <ng-container *ngFor="let item of access.data()?.members"><option *ngIf="item.active" [value]="item.id" [selected]="member()===item.id">{{ item.name }}</option></ng-container></select></label>
+    <button (click)="step(-1)">Previous week</button><button (click)="step(1)">Next week</button>
+    <button (click)="pick(access.data()?.asOf ?? '')">Reference week</button>
+    <label>Choose work date <input #date type="date" [value]="period()" (change)="pick(date.value)"></label>
+    <button *ngIf="member() && !sheet()" (click)="openSheet()">Open draft week</button>
+  </div>
+  <p *ngIf="!approvals && period()" role="status">{{ period() + 'T00:00:00Z' | date:'mediumDate':'UTC' }} – {{ end() + 'T00:00:00Z' | date:'mediumDate':'UTC' }} UTC</p>
+  <p *ngIf="error()" role="alert">{{ error() }}</p><p *ngIf="notice()" role="status">{{ notice() }}</p>
+  <section class="panel stack">
+    <h2 class="type-section">{{ approvals ? 'Review queue' : 'Timesheet history' }}</h2>
+    <div class="context-actions"><label>Search member or period <input #q type="search" (input)="query.set(q.value)"></label>
+      <label>Status <select #s (change)="filter.set(s.value)"><option value="">All statuses</option>
+        <option *ngFor="let item of ['draft','submitted','approved','rejected']" [value]="item" [selected]="filter()===item">{{ item | titlecase }}</option></select></label>
+      <label>Project <select #p (change)="project.set(p.value)"><option value="">All projects</option><option *ngFor="let item of access.data()?.projects" [value]="item.id" [selected]="project()===item.id">{{ item.name }}</option></select></label></div>
+    <div class="context-actions"><span *ngFor="let item of statusTotals()">{{ item.status | titlecase }} · {{ item.minutes/60 | number:'1.0-2' }} h</span></div>
+    <p *ngIf="!list().length">There are no recorded timesheets for this selection.</p>
+    <div *ngIf="list().length" class="scroll" tabindex="0" role="region" aria-label="Timesheets table">
+      <table><thead><tr><th scope="col">Member</th><th scope="col">Week of (UTC)</th><th scope="col">Status</th><th scope="col">Logged hours</th><th scope="col">Latest activity (UTC)</th><th scope="col">Details</th></tr></thead>
+        <tbody><tr *ngFor="let item of list()"><th scope="row">{{ memberName(item.memberId) }}</th><td>{{ item.start }}</td><td>{{ item.status | titlecase }}</td><td>{{ totalMinutes(item)/60 | number:'1.0-2' }}</td>
+          <td>{{ item.history[item.history.length-1].timestamp | date:'medium':'UTC' }}</td>
+          <td><button (click)="selection.set(item.id);editing.set(null)" [attr.aria-label]="'Open '+memberName(item.memberId)+' timesheet for '+item.start">Open</button></td></tr></tbody></table></div>
+  </section>
+  <section *ngIf="sheet() as current" class="panel stack"><h2 class="type-section">{{ memberName(current.memberId) }} · {{ current.start }} UTC</h2>
+    <p>Status · {{ current.status | titlecase }}</p>
+    <ng-container *ngIf="totals() as total">
+      <p>{{ total.minutes/60 | number:'1.0-2' }} logged hours · {{ total.allocated | number:'1.0-2' }} planned hours · {{ total.variance | number:'1.0-2' }} h logged minus planned</p>
+      <details><summary>Daily totals</summary><ul><li *ngFor="let day of total.days">{{ day.day + 'T00:00:00Z' | date:'EEE MMM d':'UTC' }} · {{ day.minutes }} min</li></ul></details>
+      <details><summary>Project and task breakdown</summary><ul><li *ngFor="let row of total.project">{{ projectName(row[0]) }} · {{ row[1] }} min</li>
+        <li *ngFor="let row of total.tasks">{{ taskName(row[0]) }} · {{ row[1] }} min</li></ul></details>
+    </ng-container>
+    <p *ngIf="!current.entries.length">No time entries for this week.</p>
+    <div *ngFor="let item of current.entries" class="stack"><p>{{ item.day }} UTC · {{ projectName(item.projectId) }} · {{ item.minutes }} min</p>
+      <p *ngIf="item.taskId"><a [routerLink]="['/workspace/tasks',item.taskId]">{{ taskName(item.taskId) }}</a></p><p>{{ item.note }}</p>
+      <div *ngIf="!approvals && (current.status==='draft' || current.status==='rejected')" class="context-actions"><button (click)="openEntry(item)">Edit entry</button><button (click)="remove(item)">Remove entry</button></div></div>
+    <div *ngIf="!approvals && (current.status==='draft' || current.status==='rejected')" class="context-actions">
+      <button (click)="openEntry()">Add time entry</button><button (click)="change('submitted')">Submit for review</button></div>
+    <form *ngIf="approvals && current.status==='submitted'" class="context-actions" (submit)="$event.preventDefault();change('rejected',reason.value)">
+      <button type="button" (click)="change('approved')">Approve timesheet</button><label>Rejection reason <input #reason maxlength="500" required></label><button>Reject timesheet</button></form>
+    <details><summary>Submission and review history</summary><ol><li *ngFor="let event of current.history">{{ event.status | titlecase }} · {{ event.actor }} · {{ event.timestamp | date:'medium':'UTC' }} UTC <span *ngIf="event.reason">· {{ event.reason }}</span></li></ol></details>
+  </section>
+  <section *ngIf="editing()!==null && !approvals" class="panel stack"><h2>Time entry</h2>
+    <form [formGroup]="form" class="stack" (ngSubmit)="save()"><div class="grid">
+      <label>Work date (UTC) <input type="date" formControlName="day" required></label>
+      <label>Project <select formControlName="projectId" required (change)="form.controls.taskId.setValue('')"><option value="">Select project</option><option *ngFor="let item of projects()" [value]="item.id">{{ item.name }}</option></select></label>
+      <label>Task <select formControlName="taskId"><option value="">None</option><option *ngFor="let item of tasks(form.controls.projectId.value)" [value]="item.id">{{ item.title }}</option></select></label>
+      <label>Whole minutes <input type="number" formControlName="minutes" min="1" max="1440" required></label></div>
+      <label>Work description <textarea formControlName="note" maxlength="500" rows="3" required></textarea></label>
+      <div class="context-actions"><button>Save entry</button><button type="button" (click)="editing.set(null)">Cancel</button></div></form>
+  </section>
+</article>

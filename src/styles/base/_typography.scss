@@ -1,0 +1,27 @@
+.type-display, .type-page, .type-section, .type-subheading, .type-card {
+  font-weight: var(--weight-bold);
+  line-height: var(--line-heading);
+  overflow-wrap: anywhere;
+}
+
+.type-display {
+  font-size: var(--text-display);
+  line-height: var(--line-tight);
+  letter-spacing: -0.045em;
+}
+
+.type-page { font-size: var(--text-page); letter-spacing: -0.035em; }
+.type-section { font-size: var(--text-section); letter-spacing: -0.02em; }
+.type-subheading { font-size: var(--text-subheading); }
+.type-card { font-size: var(--text-card); }
+.type-body { font-size: var(--text-body); }
+.type-small, .type-label { font-size: var(--text-small); }
+.type-caption { color: var(--text-secondary); font-size: var(--text-caption); }
+.type-label { font-weight: var(--weight-semibold); }
+.type-data, .type-stat { font-variant-numeric: tabular-nums; font-weight: var(--weight-semibold); }
+
+.type-stat {
+  font-size: var(--text-stat);
+  line-height: var(--line-tight);
+  letter-spacing: -0.035em;
+}

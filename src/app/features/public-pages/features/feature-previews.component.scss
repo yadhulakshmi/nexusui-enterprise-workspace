@@ -1,0 +1,15 @@
+.sequence,.grid,.split,.calendar { display:grid; gap:var(--space-3); }
+.sequence { gap:clamp(var(--space-6),6vw,var(--space-10)); }
+.grid { grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr)); }
+.split { align-items:center; }
+.tile,.chart { min-inline-size:0; padding:var(--space-3); border:1px solid var(--border); border-radius:var(--radius-md); background:var(--surface); }
+figure,h3,p,dl,dd { margin:0; }
+p,dd { color:var(--text-secondary); }
+dt { font-weight:700; margin-block-start:var(--space-2); }
+img,.chart { inline-size:100%; block-size:auto; border-radius:var(--radius-md); }
+.calendar { gap:var(--space-1); list-style:none; padding:0; margin:0; }
+.calendar li,.console p { display:flex; justify-content:space-between; flex-wrap:wrap; gap:var(--space-1); padding:var(--space-2); border-radius:var(--radius-sm); background:var(--surface-hover); }
+.console { background:linear-gradient(var(--primary-tint),var(--surface)); }
+kbd { color:var(--primary); }
+a { color:var(--secondary-action-fg); }
+@media (min-width:48rem) { .split { grid-template-columns:repeat(2,minmax(0,1fr)); } }

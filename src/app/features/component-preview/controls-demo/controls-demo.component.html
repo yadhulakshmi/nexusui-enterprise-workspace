@@ -1,0 +1,75 @@
+<section class="stack" aria-labelledby="controls">
+  <nx-heading headingId="controls" title="Buttons and forms"></nx-heading>
+  <div class="responsive-grid controls-grid">
+    <nx-card>
+      <div class="stack">
+        <h3 class="type-card">Buttons</h3>
+        <div class="context-actions">
+          <button nxButton [loading]="loading" [disabled]="disabled" (click)="report('Primary')">
+            <svg nxLeading width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v12M2 8h12" stroke="currentColor" stroke-width="2"/></svg>
+            Primary
+          </button>
+          <button nxButton variant="secondary" (click)="report('Secondary')">Secondary</button>
+          <button nxButton variant="outline" size="sm" (click)="report('Outline')">Outline</button>
+          <button nxButton variant="ghost" (click)="report('Ghost')">Ghost</button>
+          <button nxButton variant="danger" (click)="report('Danger')">Danger</button>
+          <button nxButton variant="icon" label="Add sample item" (click)="report('Add item')">
+            <svg nxLeading width="18" height="18" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v12M2 8h12" stroke="currentColor" stroke-width="2"/></svg>
+          </button>
+        </div>
+        <button nxButton variant="secondary" size="lg" [fullWidth]="true" (click)="report('Full-width button')">
+          Full-width button
+          <svg nxTrailing width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="m3 8 3 3 7-7" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+        </button>
+        <div class="context-actions">
+          <mat-checkbox [checked]="loading" (change)="loading = $event.checked">Show loading</mat-checkbox>
+          <mat-checkbox [checked]="disabled" (change)="disabled = $event.checked">Disable primary</mat-checkbox>
+        </div>
+        <p role="status" class="type-small result">{{ activity }}</p>
+        <hr class="section-divider">
+        <h3 class="type-card">Progress</h3>
+        <label class="type-label" for="preview-progress">Sample progress</label>
+        <input #sampleProgress id="preview-progress" type="range" min="0" max="100" [value]="progress" (input)="progress = sampleProgress.valueAsNumber">
+        <nx-progress [value]="progress" label="Delivery progress" tone="success" [showLabel]="true"></nx-progress>
+        <nx-progress [value]="progress" label="Review progress" shape="circular" tone="info" [showLabel]="true"></nx-progress>
+      </div>
+    </nx-card>
+    <nx-card>
+      <form class="stack form" [formGroup]="filters" (ngSubmit)="submit(nameInput)" novalidate>
+        <h3 class="type-card">View settings</h3>
+        <nx-field #nameField="nxField" controlId="preview-name" label="View name" helper="Use at least three characters."
+          [required]="true" [error]="nameError">
+          <input #nameInput id="preview-name" class="field-control" formControlName="name" required
+            [attr.aria-invalid]="nameError ? 'true' : null" [attr.aria-describedby]="nameField.describedBy">
+        </nx-field>
+        <nx-search-field controlId="preview-search" [control]="filters.controls.search" label="Search views"></nx-search-field>
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-label>Scope</mat-label>
+          <mat-select formControlName="scope">
+            <mat-option value="all">All views</mat-option>
+            <mat-option value="mine">My views</mat-option>
+          </mat-select>
+        </mat-form-field>
+        <nx-field controlId="preview-notes" label="Notes">
+          <textarea id="preview-notes" class="field-control" formControlName="notes" rows="2"></textarea>
+        </nx-field>
+        <fieldset>
+          <legend id="preview-grouping" class="type-label">Group by</legend>
+          <mat-radio-group formControlName="grouping" aria-labelledby="preview-grouping" class="context-actions">
+            <mat-radio-button value="project">Project</mat-radio-button>
+            <mat-radio-button value="team">Team</mat-radio-button>
+          </mat-radio-group>
+        </fieldset>
+        <div class="context-actions">
+          <mat-checkbox formControlName="includeArchived">Include archived views</mat-checkbox>
+          <mat-slide-toggle formControlName="reminders">Reminders</mat-slide-toggle>
+        </div>
+        <div class="context-actions">
+          <button nxButton type="submit" [disabled]="filters.disabled">Validate view</button>
+          <button nxButton variant="ghost" (click)="filters.enabled ? filters.disable() : filters.enable()">{{ filters.enabled ? 'Disable fields' : 'Enable fields' }}</button>
+        </div>
+        <p role="status" class="type-small result">{{ formStatus }}</p>
+      </form>
+    </nx-card>
+  </div>
+</section>

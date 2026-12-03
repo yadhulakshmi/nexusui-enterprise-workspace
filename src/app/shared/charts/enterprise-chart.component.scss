@@ -1,0 +1,13 @@
+:host { display:block; min-inline-size:0; }
+figure { margin:0; }
+h3 { margin:0; }
+figcaption p { color:var(--text-secondary); margin-block:var(--space-1) var(--space-3); }
+.chart-body { position:relative; }
+.loading-plot { position:absolute; inset:0; display:grid; place-items:center; margin:0; color:var(--text-secondary); pointer-events:none; }
+.plot { inline-size:100%; min-inline-size:0; }
+details { border-block-start:1px solid var(--border); margin-block-start:var(--space-2); padding-block-start:var(--space-2); }
+summary { cursor:pointer; color:var(--secondary-action-fg); }
+.table-scroll { overflow:auto; }
+table { inline-size:100%; border-collapse:collapse; margin-block-start:var(--space-2); font-size:var(--text-small); }
+th,td { padding:var(--space-1) var(--space-2); text-align:start; border-block-end:1px solid var(--border); overflow-wrap:anywhere; }
+td { font-variant-numeric:tabular-nums; }

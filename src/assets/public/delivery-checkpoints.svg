@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 320" fill="none">
+<rect width="600" height="320" rx="23" fill="#181d39"/>
+<g stroke="#514d78"><path d="M151 45v238m84-238v238m84-238v238m84-238v238m84-238v238m84-238v238"/><path d="M32 91h538M32 144h538M32 197h538M32 250h538"/></g>
+<g fill="#d7d2ff" font-family="system-ui,sans-serif" font-size="14"><text x="35" y="72">Planning</text><text x="35" y="125">Build</text><text x="35" y="178">Review</text><text x="35" y="231">Launch</text><text x="159" y="33">Week 1</text><text x="244" y="33">Week 2</text><text x="330" y="33">Week 3</text><text x="415" y="33">Week 4</text><text x="500" y="33">Week 5</text></g>
+<rect x="155" y="55" width="128" height="21" rx="5" fill="#a594ff"/><rect x="222" y="107" width="191" height="21" rx="5" fill="#776bf3"/><rect x="356" y="159" width="127" height="21" rx="5" fill="#70d1e3"/><rect x="458" y="212" width="96" height="21" rx="5" fill="#8d7feb"/>
+<path d="M319 47v239m168-239v239" stroke="#bbc7ff" stroke-dasharray="4 6"/><path d="m319 268 8 8-8 8-8-8zm168 0 8 8-8 8-8-8z" fill="#83e0ee"/>
+</svg>

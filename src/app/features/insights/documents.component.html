@@ -1,0 +1,59 @@
+<article class="container container--wide page stack">
+  <header class="panel hero stack"><h1 class="type-page">{{ item()?.title || 'Document library' }}</h1>
+    <p>Browse and organize fictional plain-text documents stored in this browser.</p>
+    <div class="context-actions"><a routerLink="/workspace/help/local-documents">Document help</a><a *ngIf="id()" routerLink="/workspace/documents">Document library</a>
+      <button *ngIf="library.planner() && (!id() || item())" (click)="open()">{{ id() ? 'Edit document' : 'New document' }}</button>
+      <button *ngIf="item()" (click)="download()">Download text</button>
+      <button *ngIf="item() as doc" [attr.aria-pressed]="!!doc.favorite" (click)="flag('favorite',!doc.favorite)">Favorite</button>
+      <button *ngIf="item() && library.planner()" (click)="flag('archived',!item()?.archived)">{{ item()?.archived ? 'Restore document' : 'Archive document' }}</button>
+      <button *ngIf="item()?.archived && library.context()?.profile?.role==='administrator'" (click)="remove()">Delete document</button></div></header>
+  <p *ngIf="error()" role="alert">{{ error() }}</p><p *ngIf="notice()" role="status">{{ notice() }}</p><p *ngIf="library.notice()" role="status">{{ library.notice() }}</p>
+  <section class="panel stack" *ngIf="editing() && library.planner()">
+    <h2 class="type-section">Document editor</h2>
+    <form [formGroup]="form" class="stack" (ngSubmit)="save()">
+      <div class="grid"><label>Title <input formControlName="title" maxlength="100" required></label>
+        <label>Folder <select formControlName="folder"><option value="">Root</option><option *ngFor="let item of library.data().folders" [value]="item.id">{{item.name}}</option></select></label>
+        <label>Project <select formControlName="project"><option value="">None</option><ng-container *ngFor="let item of enterprise()?.projects"><option *ngIf="!item.archived" [value]="item.id">{{item.name}}</option></ng-container></select></label>
+        <label>Tags <input formControlName="tags" maxlength="160"></label></div>
+      <label>Plain text <textarea formControlName="body" rows="12" maxlength="65536"></textarea></label>
+      <div class="context-actions"><button>Save document</button><button type="button" (click)="editing.set(false)">Cancel</button></div></form></section>
+  <ng-container *ngIf="id(); else list">
+    <ng-container *ngIf="item() as doc; else missing">
+      <section class="panel stack"><h2>Document details</h2><p>{{ folderLabel(doc.folder) }} · {{ doc.author }} · {{ doc.updated | date:'medium':'UTC' }} UTC</p>
+        <p *ngIf="doc.project"><a *ngIf="linkedProject() as project; else unavailableProject" [routerLink]="['/workspace/projects',project.id]">{{ project.name }}</a>
+          <ng-template #unavailableProject>Project unavailable</ng-template></p>
+        <p *ngIf="doc.tags">{{ doc.tags }}</p><pre>{{ doc.body }}</pre></section>
+      <section class="panel stack"><h2>Version history</h2><p *ngIf="!doc.versions.length">No previous versions.</p>
+        <details *ngFor="let version of doc.versions;let i=index"><summary>{{ version.title }} · {{ version.savedAt | date:'medium':'UTC' }} UTC</summary>
+          <pre>{{ version.body }}</pre><button *ngIf="library.planner()" (click)="restore(i)">Restore as new version</button></details></section>
+    </ng-container>
+  </ng-container>
+  <ng-template #missing><p>Document unavailable. Return to the library to find another record.</p></ng-template>
+  <ng-template #list>
+    <div class="grid panel"><label>Search title, tags or author <input #query type="search" [value]="search()" (input)="search.set(query.value);page.set(0)"></label>
+      <label>Folder <select #f (change)="folder.set(f.value);page.set(0)"><option value="" [selected]="!folder()">All folders</option>
+        <option *ngFor="let item of library.data().folders" [value]="item.id" [selected]="folder()===item.id">{{ item.parent ? folderLabel(item.parent)+' / ' : '' }}{{ item.name }}</option></select></label>
+      <label>Project <select #p (change)="project.set(p.value);page.set(0)"><option value="" [selected]="!project()">All projects</option><option *ngFor="let item of enterprise()?.projects" [value]="item.id" [selected]="project()===item.id">{{ item.name }}</option></select></label>
+      <label *ngIf="library.planner()">Import plain text or CSV <input #file type="file" accept=".txt,.csv" [disabled]="busy()" (change)="import(file.files?.item(0) ?? undefined);file.value=''"></label></div>
+    <div *ngIf="library.planner()" class="context-actions"><button (click)="editFolder()">New folder</button>
+      <button *ngIf="folder()" (click)="editFolder(folder())">Rename or move folder</button><button *ngIf="folder()" (click)="remove(true)">Delete folder</button></div>
+    <form *ngIf="folderForm() && library.planner()" class="panel grid" (submit)="$event.preventDefault();saveFolder()">
+      <label>Folder name <input #fname [value]="folderName()" (input)="folderName.set(fname.value)" maxlength="100" required></label>
+      <label>Parent <select #parent (change)="folderParent.set(parent.value)"><option value="" [selected]="!folderParent()">Root</option>
+        <ng-container *ngFor="let item of library.data().folders"><option *ngIf="item.id!==folderId()" [value]="item.id" [selected]="folderParent()===item.id">{{ item.name }}</option></ng-container></select></label>
+      <div class="context-actions"><button>Save folder</button><button type="button" (click)="folderForm.set(false)">Cancel</button></div></form>
+    <div class="context-actions"><button [attr.aria-pressed]="table()" (click)="table.set(!table())">Table view</button>
+      <button [attr.aria-pressed]="archived()" (click)="archived.set(!archived());page.set(0)">Archived documents</button>
+      <button [attr.aria-pressed]="favorites()" (click)="favorites.set(!favorites());page.set(0)">Favorites only</button></div>
+    <p role="status">{{ rows().length }} matching documents</p><p *ngIf="!rows().length">No documents match the current filters.</p>
+    <div *ngIf="table() && rows().length" class="scroll panel" tabindex="0" role="region" aria-label="Documents table"><table>
+      <thead><tr><th scope="col">Document</th><th scope="col">Folder</th><th scope="col">Author</th><th scope="col">Updated UTC</th></tr></thead>
+      <tbody><tr *ngFor="let doc of rows() | slice:paging().start:paging().end"><th scope="row"><a [routerLink]="['/workspace/documents',doc.id]">{{ doc.title }}</a></th>
+        <td>{{ folderLabel(doc.folder) }}</td><td>{{ doc.author }}</td><td>{{ doc.updated | date:'medium':'UTC' }}</td></tr></tbody></table></div>
+    <div *ngIf="!table()" class="grid"><section class="panel stack" *ngFor="let doc of rows() | slice:paging().start:paging().end">
+      <h2 class="type-card"><a [routerLink]="['/workspace/documents',doc.id]">{{ doc.title }}</a></h2><p>{{ folderLabel(doc.folder) }} · {{ doc.author }}</p>
+      <p>{{ doc.updated | date:'mediumDate':'UTC' }} UTC · {{ doc.tags || 'Plain text' }}</p></section></div>
+    <nav class="context-actions" aria-label="Document pages"><button [disabled]="paging().index===0" (click)="page.set(paging().index-1)">Previous</button>
+      <button [disabled]="!paging().hasNext" (click)="page.set(paging().index+1)">Next</button></nav>
+  </ng-template>
+</article>

@@ -1,0 +1,8 @@
+<div class="stack">
+  <nx-workspace-breadcrumb *ngIf="breadcrumbs.length" [items]="breadcrumbs"></nx-workspace-breadcrumb>
+  <p *ngIf="accent" class="type-label">{{ accent }}</p>
+  <nx-heading [level]="1" [title]="title" [description]="description">
+    <span *ngIf="status" nxBadge class="status">{{ status }}</span>
+    <div nxAction class="context-actions"><ng-content select="[nxAction]"></ng-content></div>
+  </nx-heading>
+</div>

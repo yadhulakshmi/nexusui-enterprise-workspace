@@ -1,0 +1,8 @@
+<span class="avatar" [attr.data-size]="size" [attr.data-tone]="color"
+  [attr.role]="decorative ? null : 'img'" [attr.aria-label]="decorative ? null : accessibleName"
+  [attr.aria-hidden]="decorative ? 'true' : null">
+  <img *ngIf="person.image && person.image !== failedImage; else fallback"
+    [src]="person.image" alt="" (error)="failedImage = person.image">
+  <ng-template #fallback><span>{{ initials }}</span></ng-template>
+  <span *ngIf="person.presence" class="presence" [attr.data-presence]="person.presence"></span>
+</span>

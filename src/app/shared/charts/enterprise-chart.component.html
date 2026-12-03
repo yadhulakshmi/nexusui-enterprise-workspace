@@ -1,0 +1,24 @@
+<figure>
+  <figcaption>
+    <h3 class="type-card">{{ title }}</h3>
+    <p class="type-small">{{ description }}</p>
+  </figcaption>
+  <div class="chart-body">
+    <div #plot class="plot" [style.block-size.px]="height" [hidden]="loading || empty || failed || !data.rows.length" aria-hidden="true"></div>
+    <p *ngIf="loading || (!empty && data.rows.length && !ready && !failed)" [class.loading-plot]="!loading" role="status">Loading chart…</p>
+  </div>
+  <p *ngIf="!loading && (empty || !data.rows.length)" role="status">No data for this view.</p>
+  <p *ngIf="failed" role="status">Chart rendering is unavailable. The data is available below.</p>
+  <details *ngIf="!loading && !empty && data.rows.length" [open]="failed">
+    <summary>View chart data</summary>
+    <div class="table-scroll">
+      <table>
+        <caption class="sr-only">{{ title }}</caption>
+        <thead><tr><th scope="col">Category</th><th scope="col">{{ data.valueLabel }}</th>
+          <th *ngIf="data.kind === 'bar'" scope="col">{{ data.comparisonLabel }}</th></tr></thead>
+        <tbody><tr *ngFor="let row of data.rows"><th scope="row">{{ row.label }}</th><td>{{ row.value | number:'1.0-1' }}</td>
+          <td *ngIf="data.kind === 'bar'">{{ row.comparison | number:'1.0-1' }}</td></tr></tbody>
+      </table>
+    </div>
+  </details>
+</figure>

@@ -1,0 +1,113 @@
+<header class="container container--wide top">
+  <a class="brand" routerLink="/" aria-label="NexusUI website">
+    <img class="brand__light" src="assets/brand/nexusui-logo.svg" width="172" height="40" alt="">
+    <img class="brand__dark" src="assets/brand/nexusui-logo-dark.svg" width="172" height="40" alt="">
+  </a>
+  <button nxButton variant="outline" (click)="exit()">Save and exit</button>
+</header>
+<main class="container container--wide setup">
+  <aside class="story stack" [attr.data-stage]="index">
+    <p class="type-label">Workspace setup · {{ role }}</p>
+    <p class="type-section">{{ descriptions[index] }}</p>
+    <img [src]="artwork[index]" alt="" width="560" height="350">
+    <p class="type-small">Build a plan that connects workspace identity, people, and delivery.</p>
+  </aside>
+  <section class="panel stack" aria-labelledby="setup-title">
+    <h1 id="setup-title" class="type-page">Set up your workspace</h1>
+    <div class="stack progress">
+      <p class="type-label" role="status">Step {{ index + 1 }} of 7 · {{ stepNames[index] }}</p>
+      <nx-progress label="Workspace setup progress" [value]="(index + 1) * 100 / 7"></nx-progress>
+      <p *ngIf="storageIssue" class="type-caption">Saved setup is unavailable in this browser. Changes can still be kept for this app run.</p>
+    </div>
+    <p *ngIf="error" id="setup-error" class="error" tabindex="-1" role="alert">{{ error }}</p>
+    <div [formGroup]="fields">
+      <nx-stepper label="Workspace setup steps" orientation="vertical" [initialIndex]="initialIndex" [showNavigation]="false"
+        (selectionChange)="selected($event.selectedIndex)" [steps]="[
+        { id: 'welcome', label: 'Welcome', template: welcome, completed: furthest > 0 },
+        { id: 'workspace', label: 'Workspace', template: workspace, completed: furthest > 1 },
+        { id: 'team', label: 'Team', template: team, completed: furthest > 2 },
+        { id: 'method', label: 'Method', template: method, completed: furthest > 3 },
+        { id: 'template', label: 'Template', template: projectTemplate, completed: furthest > 4 },
+        { id: 'preferences', label: 'Preferences', template: preferences, completed: furthest > 5 },
+        { id: 'review', label: 'Review', template: reviewPanel, completed: false }
+      ]"></nx-stepper>
+    </div>
+    <div class="context-actions controls">
+      <button *ngIf="index > 0" nxButton variant="outline" (click)="previous()">Back</button>
+      <button *ngIf="index === 2" nxButton variant="ghost" (click)="skipTeam()">Skip team setup</button>
+      <button *ngIf="index < review" nxButton (click)="next()">{{ index === 0 ? 'Start setup' : 'Continue' }}</button>
+      <button *ngIf="index === review" nxButton [loading]="saving" (click)="complete()">Complete setup</button>
+      <button *ngIf="furthest || fields.dirty" nxButton variant="ghost" [disabled]="resetting" (click)="confirmReset()">Reset draft</button>
+    </div>
+  </section>
+
+  <ng-template #welcome>
+    <h2 id="setup-step-0" class="type-section" tabindex="-1">Welcome, {{ profile.name }}</h2>
+    <p>You’re setting up a fictional workspace as a {{ role }}. The seven steps give your team a shared identity, a starting workflow, and saved preferences.</p>
+  </ng-template>
+  <ng-template #workspace>
+    <div class="stack fields" [formGroup]="fields.controls.workspace">
+      <h2 id="setup-step-1" class="type-section" tabindex="-1">Workspace identity</h2>
+      <p>Use fictional details. Your workspace name and organization are required.</p>
+      <label>Workspace name<input class="field-control" formControlName="name" maxlength="60" required [attr.aria-invalid]="fields.controls.workspace.controls.name.touched && fields.controls.workspace.controls.name.invalid"></label>
+      <label>Organization<input class="field-control" formControlName="organization" maxlength="80" required [attr.aria-invalid]="fields.controls.workspace.controls.organization.touched && fields.controls.workspace.controls.organization.invalid"></label>
+      <label>Industry<select class="field-control" formControlName="industry" required [attr.aria-invalid]="fields.controls.workspace.controls.industry.touched && fields.controls.workspace.controls.industry.invalid"><option value="">Choose an industry</option><option *ngFor="let industry of industries">{{ industry }}</option></select></label>
+      <label>Workspace description <span class="type-caption">(optional)</span><textarea class="field-control" formControlName="description" maxlength="240" rows="3"></textarea></label>
+      <label>Workspace color<select class="field-control" formControlName="identity"><option *ngFor="let item of identities" [value]="item">{{ item }}</option></select></label>
+      <div class="identity" [attr.data-color]="fields.controls.workspace.controls.identity.value">
+        <strong>{{ fields.controls.workspace.controls.name.value || 'Your workspace' }}</strong>
+        <p class="type-caption">{{ fields.controls.workspace.controls.identity.value }} · {{ identifier }}</p>
+      </div>
+    </div>
+  </ng-template>
+  <ng-template #team>
+    <div class="stack fields" [formGroup]="fields.controls.team">
+      <h2 id="setup-step-2" class="type-section" tabindex="-1">Team configuration</h2>
+      <p>Optional. Use fictional @example.com addresses. These are draft entries and send no invitations.</p>
+      <label>Team size<select class="field-control" formControlName="size"><option value="">Choose a size</option><option *ngFor="let item of sizes" [value]="item">{{ item }}</option></select></label>
+      <label>Primary department<input class="field-control" formControlName="department" maxlength="60"></label>
+      <label>Collaboration structure<select class="field-control" formControlName="structure"><option value="">Choose a structure</option><option *ngFor="let item of structures" [value]="item">{{ item }}</option></select></label>
+      <fieldset *ngFor="let teammate of teammates.controls; let i = index" class="stack teammate" [formGroup]="teammate">
+        <legend class="type-label">Demo teammate {{ i + 1 }}</legend>
+        <label>Display name<input class="field-control" formControlName="name" maxlength="60" required [attr.aria-invalid]="teammate.controls.name.touched && teammate.controls.name.invalid"></label>
+        <label>Fictional email<input type="email" class="field-control" formControlName="email" maxlength="120" required [attr.aria-invalid]="teammate.controls.email.touched && teammate.controls.email.invalid"></label>
+        <label>Workspace role<select class="field-control" formControlName="role"><option *ngFor="let item of inviteRoles" [value]="item">{{ item }}</option></select></label>
+        <button nxButton size="sm" variant="ghost" [label]="'Remove demo teammate ' + (i + 1)" (click)="teammates.removeAt(i)">Remove teammate</button>
+      </fieldset>
+      <button nxButton variant="outline" [disabled]="teammates.length === maxTeammates" (click)="addTeammate()">Add fictional teammate</button>
+    </div>
+  </ng-template>
+  <ng-template #method>
+    <h2 id="setup-step-3" class="type-section" tabindex="-1">How does your team manage work?</h2>
+    <app-setup-choice group="Work methodology" [options]="methodOptions" [control]="fields.controls.methodology"></app-setup-choice>
+  </ng-template>
+  <ng-template #projectTemplate>
+    <h2 id="setup-step-4" class="type-section" tabindex="-1">Choose a project template</h2>
+    <p>Preview stages and task categories. This choice is saved for a future project feature.</p>
+    <app-setup-choice group="Project template" [options]="templateOptions" [control]="fields.controls.template"></app-setup-choice>
+  </ng-template>
+  <ng-template #preferences>
+    <div class="stack fields" [formGroup]="fields.controls.preferences">
+      <h2 id="setup-step-5" class="type-section" tabindex="-1">Personalize your workspace</h2>
+      <p>Theme applies immediately. The remaining choices are saved for future workspace features.</p>
+      <label>Theme<select class="field-control" formControlName="theme"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
+      <label>Project view<select class="field-control" formControlName="view"><option *ngFor="let item of views" [value]="item">{{ item }}</option></select></label>
+      <label>Date format<select class="field-control" formControlName="dateFormat"><option *ngFor="let item of dates" [value]="item">{{ item }}</option></select></label>
+      <label>Start of week<select class="field-control" formControlName="weekStart"><option *ngFor="let item of weeks" [value]="item">{{ item }}</option></select></label>
+      <label>Workspace landing page<select class="field-control" formControlName="landing"><option value="">Use the default</option><option *ngFor="let item of landings" [value]="item">{{ item }}</option></select></label>
+      <label class="check"><input type="checkbox" formControlName="notifications"> Enable future workspace notifications</label>
+    </div>
+  </ng-template>
+  <ng-template #reviewPanel>
+    <h2 id="setup-step-6" class="type-section" tabindex="-1">Review your setup</h2>
+    <div class="stack summary" *ngIf="fields.getRawValue() as data">
+      <div><h3>Workspace</h3><p>{{ data.workspace.name }} · {{ data.workspace.organization }} · {{ data.workspace.industry }} · {{ data.workspace.identity }}</p><p>{{ data.workspace.description }}</p><button nxButton variant="ghost" size="sm" (click)="go(1)">Edit workspace</button></div>
+      <div><h3>Team</h3><p>{{ data.team.size || 'Size not selected' }} · {{ data.team.department || 'No department' }} · {{ data.team.structure || 'No structure' }}</p>
+        <ul *ngIf="data.team.teammates.length"><li *ngFor="let person of data.team.teammates">{{ person.name }} · {{ person.email }} · {{ person.role }}</li></ul>
+        <button nxButton variant="ghost" size="sm" (click)="go(2)">Edit team</button></div>
+      <div><h3>Methodology</h3><p>{{ data.methodology }}</p><button nxButton variant="ghost" size="sm" (click)="go(3)">Edit methodology</button></div>
+      <div><h3>Template</h3><p>{{ data.template }}</p><button nxButton variant="ghost" size="sm" (click)="go(4)">Edit template</button></div>
+      <div><h3>Preferences</h3><p>{{ data.preferences.theme | titlecase }} · {{ data.preferences.view }} · {{ data.preferences.dateFormat }} · {{ data.preferences.weekStart }} · {{ data.preferences.notifications ? 'Notifications on' : 'Notifications off' }} · {{ data.preferences.landing || 'Default landing' }}</p><button nxButton variant="ghost" size="sm" (click)="go(5)">Edit preferences</button></div>
+    </div>
+  </ng-template>
+</main>

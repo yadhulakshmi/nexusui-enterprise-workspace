@@ -1,0 +1,20 @@
+@use '../../../../styles/abstracts/breakpoints' as bp;
+.metrics { padding-block: var(--space-5); }
+.metrics > div { padding: var(--space-4); background: var(--landing-glass); border: 1px solid var(--landing-edge); border-radius: var(--radius-lg); box-shadow: var(--elevation-low); }
+dl { margin-block: var(--space-3); --grid-min: 11rem; }
+dt { color: var(--text-secondary); font-size: var(--text-small); }
+dd { color: var(--secondary-action-fg); display: flex; align-items: center; gap: var(--space-2); margin: 0; }
+.split { display: grid; align-items: center; gap: var(--space-5); }
+img { border-radius: var(--radius-md); block-size: auto; inline-size: 100%; }
+ul { margin: 0; padding-inline-start: var(--space-5); }
+p, li { color: var(--text-secondary); }
+a { color: var(--secondary-action-fg); text-underline-offset: .2em; }
+.features { background: radial-gradient(ellipse at 85% 25%, var(--network-lavender), transparent 68%); }
+.bento { --grid-min: 15rem; --card-surface: var(--landing-glass); --card-edge: var(--landing-edge); }
+.wide { --card-surface: linear-gradient(125deg, var(--landing-glass) 32%, var(--primary-tint)); }
+.icon { display: inline-grid; place-items: center; inline-size: 3rem; aspect-ratio: 1; border-radius: var(--radius-sm); background: var(--primary-tint); color: var(--secondary-action-fg); font-size: 1.45rem; transition: transform var(--duration-normal) var(--ease-standard); }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) { nx-feature-card:hover .icon { transform: translateY(-3px) rotate(-5deg); } }
+@include bp.up(tablet) {
+  .split { grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); }
+  .wide { grid-column: span 2; }
+}

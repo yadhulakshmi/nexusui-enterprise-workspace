@@ -1,0 +1,10 @@
+<nx-card [interactive]="true">
+  <div class="feature" [class.split]="layout === 'split'">
+    <div class="art" aria-hidden="true"><ng-content select="[nxGraphic]"></ng-content></div>
+    <div class="copy">
+      <h3 class="type-card">{{ title }}</h3>
+      <p>{{ description }}</p>
+      <div class="action"><ng-content select="[nxAction]"></ng-content></div>
+    </div>
+  </div>
+</nx-card>

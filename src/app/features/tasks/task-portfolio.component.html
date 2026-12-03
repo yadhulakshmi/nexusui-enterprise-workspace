@@ -1,0 +1,80 @@
+<article class="container container--wide page stack">
+  <header class="panel hero task-hero"><div class="stack"><h1 class="type-page">{{ personal ? 'My Tasks' : 'Task portfolio' }}</h1>
+    <p>{{ personal ? 'Review assignments for a selected fictional member and keep a personal focus list.' : 'Find work across projects by assignment, priority, dates and status.' }}</p>
+    <div class="context-actions"><a *ngIf="access.manage()" [routerLink]="[path,'new']" [queryParams]="{project:filter().project || null}">Create task</a>
+      <a routerLink="/workspace/kanban">Kanban</a><a routerLink="/workspace/timeline">Timeline</a><a routerLink="/workspace/calendar">Calendar</a>
+      <a *ngIf="!personal" routerLink="/workspace/my-tasks">My Tasks</a><a *ngIf="personal" [routerLink]="path">All tasks</a></div></div>
+    <img *ngIf="!personal" src="assets/workspace/task-flow.svg" width="360" height="180" alt="">
+  </header>
+  <section class="panel stack" *ngIf="personal"><h2 class="type-section">Demo work profile</h2>
+    <p>Your login and seeded team members are separate. Selecting a profile changes the displayed assignments. Account permissions still apply.</p>
+    <label>Show work assigned to <select #person [value]="policy().member" (change)="update({member:person.value}); page.set(0)">
+      <option value="">Choose a fictional member</option><option *ngFor="let member of people()" [value]="member.id" [selected]="member.id === policy().member">{{ member.name }}</option>
+    </select></label><div *ngIf="policy().member" class="context-actions">
+      <a [routerLink]="['/workspace/team',policy().member]">Work profile details</a>
+      <a *ngIf="access.manage()" routerLink="/workspace/timesheets" [queryParams]="{member:policy().member}">Timesheets for this profile</a></div>
+    <p *ngIf="!access.manage()">Your Team Member account can view tasks and organize a personal focus list.</p>
+  </section>
+  <p *ngIf="notice()" role="status">{{ notice() }}</p>
+  <p *ngIf="error()" role="alert">{{ error() }}</p>
+  <section class="panel stack" *ngIf="!personal || policy().member"><h2 class="type-card">{{ personal ? 'Assigned work' : 'Task summary' }}</h2>
+    <div class="context-actions"><button (click)="reset()">{{ stats().total }} tasks</button>
+      <button (click)="reset(); set('status','active')">{{ stats().active }} in progress</button>
+      <button (click)="reset(); set('due','completed')">{{ stats().completed }} completed</button>
+      <button (click)="reset(); set('due','overdue')">{{ stats().overdue }} overdue</button>
+      <button (click)="reset(); set('due','today')">{{ stats().today }} due today</button>
+      <button (click)="reset(); set('due','week')">{{ stats().upcoming }} due within seven days</button>
+      <span>{{ stats().open }} open across {{ stats().projects }} projects</span></div>
+    <div class="context-actions" *ngIf="!personal"><button *ngFor="let item of stats().priorities" (click)="reset(); set('priority',item.priority)">{{ item.count }} {{ item.priority }} priority</button></div>
+  </section>
+  <details class="panel" open><summary>Task filters</summary><div class="grid">
+    <label>Search tasks <input #query type="search" [value]="filter().query" (input)="set('query',query.value)"></label>
+    <label>Project <select #project (change)="set('project',project.value)"><option value="" [selected]="!filter().project">All projects</option>
+      <option *ngFor="let item of access.data()?.projects" [value]="item.id" [selected]="item.id === filter().project">{{ item.name }}</option></select></label>
+    <label *ngIf="!personal">Assignee <select #assignee (change)="set('person',assignee.value)"><option value="" [selected]="!filter().person">All assignees</option>
+      <option value="unassigned" [selected]="filter().person === 'unassigned'">Unassigned</option><option *ngFor="let item of people()" [value]="item.id" [selected]="item.id === filter().person">{{ item.name }}</option></select></label>
+    <label>Department <select #dept (change)="set('department',dept.value)"><option value="" [selected]="!filter().department">All departments</option>
+      <option *ngFor="let item of access.data()?.departments" [value]="item.id" [selected]="filter().department === item.id">{{ item.name }}</option></select></label>
+    <label>Status <select #status (change)="set('status',status.value)"><option value="" [selected]="!filter().status">All statuses</option><option *ngFor="let item of statuses" [value]="item" [selected]="item === filter().status">{{ item | titlecase }}</option></select></label>
+    <label>Priority <select #priority (change)="set('priority',priority.value)"><option value="" [selected]="!filter().priority">All priorities</option><option *ngFor="let item of priorities" [value]="item" [selected]="item === filter().priority">{{ item | titlecase }}</option></select></label>
+    <label>Label <select #label (change)="set('label',label.value)"><option value="" [selected]="!filter().label">All labels</option><option *ngFor="let item of labels()" [selected]="item === filter().label">{{ item }}</option></select></label>
+    <label>Focus <select #due (change)="set('due',due.value)"><option *ngFor="let item of dateOptions" [value]="item" [selected]="item === filter().due">{{ item === 'week' ? 'Next seven UTC days' : item === 'recent' ? 'Recently completed' : (item | titlecase) }}</option></select></label>
+    <label>Due from (UTC) <input #from type="date" [value]="filter().from" (change)="set('from',from.value)"></label>
+    <label>Due through (UTC) <input #through type="date" [value]="filter().through" (change)="set('through',through.value)"></label>
+    <label *ngIf="!personal">Archive <select #archive (change)="set('archive',archive.value)"><option *ngFor="let item of ['current','archived','all']" [selected]="item === filter().archive">{{ item }}</option></select></label>
+    <label class="check"><input #blocked type="checkbox" [checked]="!!filter().blocked" (change)="set('blocked',blocked.checked ? 'yes' : '')">Blocked only</label>
+  </div><div class="context-actions"><button #resetButton type="button" (click)="reset()">Reset filters</button>
+    <button *ngFor="let chip of chips()" type="button" [attr.aria-label]="'Remove filter ' + chip.label" (click)="resetButton.focus(); set(chip.key,defaultFor(chip.key))">{{ chip.label }} ×</button></div></details>
+  <div class="context-actions"><button [attr.aria-pressed]="policy().view === 'table'" (click)="update({view:'table'})">Table</button>
+    <button [attr.aria-pressed]="policy().view === 'list'" (click)="update({view:'list'})">List</button>
+    <label>Sort by <select #sort (change)="update({order:sort.value}); page.set(0)"><option *ngFor="let item of ['due','title','priority','start','status']" [selected]="item === policy().order">{{ item }}</option></select></label>
+    <button [attr.aria-pressed]="descending()" (click)="descending.set(!descending()); page.set(0)">Reverse sort</button>
+    <label>Page size <select #limit (change)="size.set(+limit.value); page.set(0)"><option>15</option><option>30</option><option>60</option></select></label>
+  </div>
+  <p role="status">{{ results().length }} matching tasks</p>
+  <p *ngIf="filter().from && filter().through && filter().from > filter().through" role="alert">Due through must fall on or after Due from.</p>
+  <p *ngIf="!results().length">No tasks match the selected work profile or filters.</p>
+  <div *ngIf="results().length && policy().view === 'table'" class="scroll panel" tabindex="0" role="region" aria-label="Task results table">
+    <table><thead><tr><th scope="col">Task</th><th scope="col">Project</th><th scope="col">Assignee</th><th scope="col">Status</th><th scope="col">Priority</th><th scope="col">Dates (UTC)</th><th scope="col">Actions</th></tr></thead>
+      <tbody><tr *ngFor="let row of visible(); trackBy: track">
+        <th scope="row"><a [routerLink]="[path,row.task.id]">{{ row.task.title }}</a><p>{{ row.task.id }}</p></th>
+        <td>{{ row.project }}</td><td>{{ row.member }}</td><td>{{ row.task.status | titlecase }} <span *ngIf="row.archived">· Archived</span><span *ngIf="row.blocked">· Predecessor open</span></td>
+        <td>{{ row.task.priority | titlecase }}</td><td>{{ row.task.start }} – {{ row.task.due }} <span *ngIf="row.overdue">· Overdue</span><p *ngIf="row.task.completed">Completed {{ row.task.completed }}</p></td>
+        <td><div class="context-actions"><a *ngIf="row.editable" [routerLink]="[path,row.task.id,'edit']">Edit</a>
+          <button *ngIf="personal && row.editable && row.task.status !== 'completed'" (click)="complete(row.task.id)">Complete</button><button *ngIf="!row.archived" [attr.aria-label]="'Star ' + row.task.title" [attr.aria-pressed]="row.starred" (click)="star(row.task.id)">{{ row.starred ? 'Starred' : 'Star' }}</button></div></td>
+      </tr></tbody></table>
+  </div>
+  <div *ngIf="policy().view === 'list'" class="grid">
+    <article *ngFor="let row of visible(); trackBy: track" class="panel stack">
+      <h2 class="type-card"><a [routerLink]="[path,row.task.id]">{{ row.task.title }}</a></h2>
+      <p>{{ row.project }} · {{ row.member }}</p><p>{{ row.task.priority | titlecase }} · {{ row.task.status | titlecase }} · Due {{ row.task.due }} UTC</p>
+      <p *ngIf="row.task.checklist?.length"><a [routerLink]="[path,row.task.id]" fragment="task-checklist">Checklist {{ row.checked }}/{{ row.task.checklist?.length }}</a></p>
+      <p>{{ row.task.tags.join(', ') }}</p><p *ngIf="row.archived || row.overdue || row.blocked">{{ row.archived ? 'Archived' : row.overdue ? 'Overdue' : 'Predecessor open' }}</p>
+      <div class="context-actions"><a *ngIf="row.editable" [routerLink]="[path,row.task.id,'edit']">Edit</a>
+        <button *ngIf="personal && row.editable && row.task.status !== 'completed'" (click)="complete(row.task.id)">Complete</button><button *ngIf="!row.archived" [attr.aria-label]="'Star ' + row.task.title" [attr.aria-pressed]="row.starred" (click)="star(row.task.id)">{{ row.starred ? 'Starred' : 'Star' }}</button></div>
+    </article>
+  </div>
+  <nav class="context-actions" aria-label="Task pages"><button [disabled]="currentPage() === 0" (click)="page.set(currentPage()-1)">Previous</button>
+    <span>Page {{ currentPage()+1 }} of {{ lastPage()+1 }}</span><button [disabled]="currentPage() === lastPage()" (click)="page.set(currentPage()+1)">Next</button></nav>
+</article>
+

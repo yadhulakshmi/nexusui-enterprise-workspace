@@ -1,0 +1,38 @@
+<div class="stage">
+  <div #scene class="scene">
+    <div class="glow"></div>
+    <svg class="map" viewBox="0 0 1280 770" preserveAspectRatio="xMidYMid slice" focusable="false">
+      <defs>
+        <pattern id="enterprise-grid" width="46" height="46" patternUnits="userSpaceOnUse">
+          <path class="grid-line" d="M46 0H0v46"/>
+        </pattern>
+      </defs>
+      <rect width="1280" height="770" fill="url(#enterprise-grid)" class="grid"/>
+      <g class="orbits">
+        <ellipse cx="640" cy="375" rx="450" ry="228" transform="rotate(-17 640 375)"/>
+        <ellipse cx="640" cy="375" rx="527" ry="286" transform="rotate(13 640 375)"/>
+        <path d="M42 551c120-306 331-446 658-423 220 16 386 108 544 270M177 729c52-205 270-352 487-378s422 48 539 228"/>
+      </g>
+      <g class="links">
+        <path d="M645 375C542 312 474 291 350 282S198 219 124 154M350 282C271 327 223 407 162 489L61 553M350 282C342 221 386 153 448 102"/>
+        <path d="M645 375C739 279 838 253 942 240s165-86 237-140M942 240C1002 267 1030 316 1104 321l113-25M942 240c-15-116-69-147-124-163"/>
+        <path d="M645 375C674 449 731 495 812 526s176 132 280 138M812 526c20-53 102-92 215-58l111 28M812 526c-52 73-131 121-133 210"/>
+        <path d="M645 375C559 472 436 493 398 570s-61 125-131 157M398 570c-83 13-148 8-236-81M398 570c112 12 180 68 186 141"/>
+      </g>
+      <g class="signal">
+        <path d="M124 154C198 219 226 273 350 282s192 30 295 93C739 279 838 253 942 240s165-86 237-140"/>
+        <path d="M645 375C674 449 731 495 812 526s176 132 280 138"/>
+      </g>
+      <g class="points">
+        <circle cx="124" cy="154" r="4"/><circle cx="448" cy="102" r="5"/><circle cx="162" cy="489" r="5"/>
+        <circle cx="818" cy="77" r="4"/><circle cx="1104" cy="321" r="6"/><circle cx="1179" cy="100" r="5"/>
+        <circle cx="1027" cy="468" r="4"/><circle cx="1092" cy="664" r="6"/><circle cx="584" cy="711" r="4"/>
+      </g>
+      <g class="clusters">
+        <path d="M645 326l43 25v49l-43 25-43-25v-49zM350 251l27 16v31l-27 16-27-16v-31zM942 208l28 16v32l-28 16-28-16v-32zM812 495l27 15v31l-27 16-27-16v-31zM398 539l27 15v32l-27 16-27-16v-32z"/>
+        <circle cx="645" cy="375" r="16"/><circle cx="350" cy="282" r="7"/><circle cx="942" cy="240" r="8"/>
+        <circle cx="812" cy="526" r="7"/><circle cx="398" cy="570" r="7"/>
+      </g>
+    </svg>
+  </div>
+</div>

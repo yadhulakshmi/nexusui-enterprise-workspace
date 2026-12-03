@@ -1,0 +1,45 @@
+@use '../abstracts/breakpoints' as bp;
+
+.section-full { inline-size: 100%; }
+
+.container {
+  --gutter: var(--space-4);
+  inline-size: min(100% - var(--gutter) * 2, var(--container-limit, var(--container)));
+  margin-inline: auto;
+
+  @include bp.up(tablet) { --gutter: var(--space-6); }
+  @include bp.up(desktop) { --gutter: var(--space-8); }
+  @include bp.up(wide) { --gutter: var(--space-10); }
+}
+
+.container--reading { --container-limit: var(--container-reading); }
+.container--wide { --container-limit: var(--container-wide); }
+
+.responsive-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--grid-min, 16rem)), 1fr));
+  gap: var(--grid-gap, var(--space-4));
+}
+
+.card-flow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--card-gap, var(--space-3));
+
+  > * { flex: 1 1 var(--card-min, 14rem); min-inline-size: 0; }
+}
+
+.context-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+
+  > * { min-inline-size: 0; max-inline-size: 100%; overflow-wrap: anywhere; }
+}
+
+.section-divider {
+  margin: 0;
+  border: 0;
+  border-block-start: 1px solid var(--border);
+}

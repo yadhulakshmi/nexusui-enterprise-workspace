@@ -1,0 +1,20 @@
+@use '../../../../styles/abstracts/breakpoints' as bp;
+.split { display: grid; align-items: start; gap: var(--space-5); }
+img { inline-size: 100%; max-inline-size: 30rem; block-size: auto; border-radius: var(--radius-md); }
+p { color: var(--text-secondary); }
+.stories { background: radial-gradient(ellipse at 22% 55%, var(--network-cyan), transparent 68%); }
+.stories figure { margin: 0; padding: clamp(var(--space-4), 4vw, var(--space-7)); border: 1px solid var(--landing-edge); border-inline-start: 3px solid var(--primary); border-radius: var(--radius-lg); background: var(--landing-glass); box-shadow: var(--elevation-raised); }
+.workflow-visual { margin: 0; }
+.workflow-link { inline-size: 100%; block-size: auto; color: var(--primary); fill: currentColor; }
+.workflow-sweep { stroke-dasharray: .11 .89; }
+@media (prefers-reduced-motion: no-preference) { .workflow-visual:hover .workflow-sweep { animation: sweep 1.4s var(--ease-standard); } }
+@keyframes sweep { to { stroke-dashoffset: -1; } }
+blockquote { margin: 0; font-size: var(--text-subheading); }
+figcaption { margin-block-start: var(--space-3); }
+nx-accordion { --accordion-surface: var(--landing-glass); --accordion-edge: var(--landing-edge); }
+.cta { padding: clamp(var(--space-4), 5vw, var(--space-9)); border: 1px solid var(--landing-edge); border-radius: var(--radius-lg); background: radial-gradient(ellipse at 92% 12%, var(--network-lavender), var(--landing-glass) 78%); box-shadow: var(--elevation-floating); }
+.cta p { max-inline-size: 62ch; }
+a { color: var(--secondary-action-fg); padding: var(--space-2) var(--space-3); text-underline-offset: .2em; }
+.primary { background: var(--primary); color: var(--on-primary); border-radius: var(--radius-sm); text-decoration: none; }
+.primary:hover { background: var(--primary-hover); }
+@include bp.up(tablet) { .split { grid-template-columns: minmax(0, 4fr) minmax(0, 6fr); } }

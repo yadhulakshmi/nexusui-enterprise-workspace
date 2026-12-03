@@ -1,0 +1,39 @@
+<div class="sequence">
+  <section class="stack" aria-labelledby="workflow-overview">
+    <h2 id="workflow-overview" class="type-section" tabindex="-1">Explore the workflow</h2>
+    <ol class="stages" aria-label="Workflow stages">
+      <li *ngFor="let stage of stages; let index = index">
+        <button type="button" [attr.aria-pressed]="index === selected" (click)="selected = index">
+          <span aria-hidden="true">{{ index + 1 }}</span>{{ stage.title }}
+        </button>
+      </li>
+    </ol>
+    <div class="detail stack" aria-live="polite">
+      <p class="type-label">{{ stages[selected].status }}</p><h3 class="type-card">{{ stages[selected].title }}</h3>
+      <p>{{ stages[selected].detail }}</p><a [routerLink]="[]" [fragment]="stages[selected].id">Explore this stage</a>
+    </div>
+  </section>
+
+  <div class="details">
+    <section *ngFor="let item of stages; let index = index" class="detail stack" [class.wide]="index === 2 || index === 6" nxReveal="fade">
+      <p class="type-label">{{ item.status }}</p>
+      <h2 class="type-card" [id]="item.id" tabindex="-1">{{ item.title }}</h2>
+      <p>{{ item.detail }}</p>
+      <ng-container [ngSwitch]="item.id">
+        <div *ngSwitchCase="'plan-projects'" class="plan">
+          <ul><li *ngFor="let detail of item.evidence">{{ detail }}</li></ul>
+          <img src="assets/public/delivery-checkpoints.svg" width="600" height="320" loading="lazy"
+            alt="Illustrative planning, build, review, and launch across five weeks.">
+        </div>
+        <div *ngSwitchCase="'monitor-progress'" class="stack">
+          <nx-badge value="on-track"></nx-badge><nx-progress label="Illustrative portal pilot progress" [value]="72" [showLabel]="true"></nx-progress>
+          <p class="type-caption">Sample portal pilot progress</p>
+        </div>
+        <ol *ngSwitchCase="'complete-delivery'"><li *ngFor="let detail of item.evidence">{{ detail }}</li></ol>
+        <ul *ngSwitchDefault><li *ngFor="let detail of item.evidence">{{ detail }}</li></ul>
+      </ng-container>
+      <a *ngIf="item.id === 'assign-tasks'" [routerLink]="links.board.route" [fragment]="links.board.fragment">Try the sample task board</a>
+      <a *ngIf="item.id === 'review-performance'" [routerLink]="links.analytics.route" [fragment]="links.analytics.fragment">View the reporting example</a>
+    </section>
+  </div>
+</div>

@@ -1,0 +1,15 @@
+<ol class="events" role="list" [class.horizontal]="orientation === 'horizontal'" [attr.aria-label]="label"
+  [attr.tabindex]="orientation === 'horizontal' ? 0 : null">
+  <li *ngFor="let event of events; trackBy: trackEvent" [attr.aria-current]="event.state === 'current' ? 'step' : null"
+    [attr.data-tone]="states[event.state].tone">
+    <span class="marker" aria-hidden="true">{{ event.icon || states[event.state].icon }}</span>
+    <div class="copy">
+      <time class="type-caption" [attr.datetime]="event.datetime">{{ event.dateLabel }}</time>
+      <h3 class="type-card">{{ event.title }}</h3>
+      <p class="state type-caption">{{ states[event.state].label }}</p>
+      <p *ngIf="event.description" class="type-small description">{{ event.description }}</p>
+      <button *ngIf="event.actionLabel" nxButton size="sm" variant="outline"
+        (click)="actionSelected.emit(event)">{{ event.actionLabel }}</button>
+    </div>
+  </li>
+</ol>

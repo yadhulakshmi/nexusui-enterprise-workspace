@@ -1,0 +1,46 @@
+<section class="stack" aria-labelledby="featured-projects">
+  <h2 id="featured-projects" class="type-section" tabindex="-1">Featured projects</h2>
+  <p>Active and on-hold projects ordered by priority, target date, and stable ID. Expand a card to review details.</p>
+  <p><a [routerLink]="path">Open project portfolio</a></p>
+  <p *ngIf="!model.featured.length">No active or on-hold projects to feature.</p>
+  <div class="projects">
+    <article *ngFor="let item of model.featured" class="card stack">
+      <p class="type-caption">{{ item.project.code }} · {{ item.department }}</p>
+      <h3 class="type-card"><a [routerLink]="[path, item.project.id]">{{ item.project.name }}</a></h3>
+      <div class="context-actions"><span class="badge">{{ item.state }}</span>
+        <span class="badge" [attr.data-health]="item.project.health">{{ item.health }}</span>
+        <span class="badge">{{ item.priority }} priority</span></div>
+      <nx-progress [label]="item.project.name + ' completion'" [value]="item.project.progress" [showLabel]="true"></nx-progress>
+      <p>Project manager <strong>{{ item.manager }}</strong></p>
+      <nx-avatar-group [people]="item.team" [maxVisible]="4"></nx-avatar-group>
+      <details><summary>Project summary<span class="sr-only"> for {{ item.project.name }}</span></summary>
+        <p>{{ item.project.description }}</p>
+        <dl>
+          <dt>Start</dt><dd>{{ item.project.start | date:'mediumDate':'UTC' }}</dd>
+          <dt>Target</dt><dd>{{ item.project.target | date:'mediumDate':'UTC' }}</dd>
+          <dt>Next open milestone</dt>
+          <dd>{{ item.milestone?.title || 'No open milestone' }}
+            <ng-container *ngIf="item.milestone as milestone"> · {{ milestone.target | date:'mediumDate':'UTC' }}</ng-container></dd>
+          <ng-container *ngIf="showFinancials"><dt>Budget utilization</dt>
+            <dd>{{ item.project.budget > 0 ? percentage(item.project.actualCost, item.project.budget) + '%' : 'No allocated budget' }}</dd>
+          </ng-container>
+        </dl>
+      </details>
+    </article>
+  </div>
+</section>
+
+<section class="stack" aria-labelledby="delivery-risk">
+  <h2 id="delivery-risk" class="type-section" tabindex="-1">Delivery risk review</h2>
+  <p>Flags identify at-risk or delayed health, overdue open tasks, or an incomplete project with a target passed or within 14 UTC days.
+    <ng-container *ngIf="showFinancials">Budget overruns also flag a project.</ng-container></p>
+  <div class="card">
+    <details *ngIf="risks.length; else noRisks">
+      <summary>Review {{ risks.length }} flagged projects</summary>
+      <ul class="risk-list"><li *ngFor="let item of risks"><a [routerLink]="[path, item.id]">{{ item.name }}</a>
+        <ul><li *ngFor="let reason of item.reasons">{{ reason }}</li><li *ngIf="showFinancials && item.overrun">Actual cost exceeds budget</li></ul>
+      </li></ul>
+    </details>
+    <ng-template #noRisks><p>No projects match the current risk rules.</p></ng-template>
+  </div>
+</section>

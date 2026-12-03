@@ -1,0 +1,56 @@
+<section class="stack" aria-labelledby="team-workload">
+  <h2 id="team-workload" tabindex="-1" class="type-section">Team workload and capacity</h2>
+  <p>Task counts follow fictional assignees. They describe assigned work and carry no productivity or working-hours inference.</p>
+  <p *ngIf="showCapacity">Allocation hours and weekly capacity cover {{ model.asOf }} through {{ model.end }} UTC. Overlapping allocation records add together.</p>
+  <div class="context-actions controls">
+    <label>Department <select #departmentSelect (change)="department = departmentSelect.value; refresh()">
+      <option value="" [selected]="!department">All departments</option><option *ngFor="let dept of model.departments" [value]="dept.id" [selected]="department === dept.id">{{ dept.name }}</option>
+    </select></label>
+    <label>Workload <select #categorySelect (change)="category = categorySelect.value; refresh()">
+      <option value="" [selected]="!category">All workload</option><option value="overdue" [selected]="category === 'overdue'">Overdue tasks</option>
+      <option value="upcoming" [selected]="category === 'upcoming'">Due within 14 days</option>
+      <option *ngIf="showCapacity" value="capacity" [selected]="category === 'capacity'">Over capacity</option>
+    </select></label>
+    <label>Sort by <select #sortSelect (change)="sort = sortSelect.value; refresh()">
+      <option value="open" [selected]="sort === 'open'">Most open tasks</option><option value="overdue" [selected]="sort === 'overdue'">Most overdue tasks</option>
+      <option value="name" [selected]="sort === 'name'">Member name</option>
+      <option *ngIf="showCapacity" value="utilization" [selected]="sort === 'utilization'">Highest utilization</option>
+    </select></label>
+    <label>Find a member <input #search type="search" (input)="query = search.value; refresh()"></label>
+  </div>
+  <p role="status">{{ people.length }} active members match</p>
+  <p *ngIf="!people.length">No members meet these filters.</p>
+  <div class="people">
+    <article class="stack" *ngFor="let item of people | slice:0:limit; trackBy: track">
+      <div class="context-actions"><nx-avatar [person]="item" [decorative]="true"></nx-avatar>
+        <div><h3 class="type-card"><a [routerLink]="['/workspace/team',item.id]">{{ item.name }}</a></h3><p class="type-caption">{{ item.department }}</p></div></div>
+      <p>{{ item.open }} open · {{ item.active }} in progress · {{ item.completed }} completed</p>
+      <p>{{ item.overdue }} overdue · {{ item.upcoming }} due within 14 days</p>
+      <details *ngIf="showCapacity">
+        <summary>{{ item.over ? 'Over capacity' : 'Capacity breakdown' }}<span class="sr-only"> for {{ item.name }}</span></summary>
+        <p>{{ item.allocated | number:'1.0-2' }} h allocated · {{ item.capacity === null ? 'capacity unavailable' : (item.capacity | number:'1.0-2') + ' h capacity' }}</p>
+        <a routerLink="/workspace/resources" [queryParams]="{member:item.id}">Open member resource plan</a>
+        <p>{{ item.utilization === null ? 'Utilization unavailable' : (item.utilization | number:'1.0-1') + '% utilized' }}</p>
+        <div *ngIf="item.utilization !== null" class="track" aria-hidden="true"><span [style.inline-size.%]="bar(item.utilization)"></span></div>
+      </details>
+    </article>
+  </div>
+  <div><button *ngIf="people.length > 6" type="button" (click)="limit = limit === 6 ? people.length : 6">{{ limit === 6 ? 'Show all members' : 'Show fewer members' }}</button></div>
+
+  <h3 class="type-card">Department workload comparison</h3>
+  <p>Assigned tasks follow each active member’s department. The department comparison covers the whole snapshot.</p>
+  <div class="table-wrap" role="region" aria-label="Operational department workload" tabindex="0" *ngIf="model.departments.length; else empty">
+    <table><thead><tr><th scope="col">Department</th><th scope="col">Members</th><th scope="col">Open tasks</th>
+      <th scope="col">Overdue</th><th scope="col">Due in 14 days</th><th scope="col" *ngIf="showCapacity">Active allocations</th>
+      <th scope="col" *ngIf="showCapacity">Allocated / capacity</th><th scope="col" *ngIf="showCapacity">Utilization</th></tr></thead>
+      <tbody><tr *ngFor="let dept of model.departments; trackBy: track">
+        <th scope="row"><a [routerLink]="['/workspace/departments',dept.id]">{{ dept.name }}</a></th><td>{{ dept.members }}</td><td>{{ dept.open }}</td><td>{{ dept.overdue }}</td><td>{{ dept.upcoming }}</td>
+        <td *ngIf="showCapacity">{{ dept.allocations }}</td>
+        <td *ngIf="showCapacity">{{ dept.allocated | number:'1.0-2' }} h /
+          {{ dept.unknownCapacity ? 'incomplete capacity data' : (dept.capacity | number:'1.0-2') + ' h' }}</td>
+        <td *ngIf="showCapacity">{{ dept.utilization === null ? 'Unavailable' : (dept.utilization | number:'1.0-1') + '%' }}</td>
+      </tr></tbody>
+    </table>
+  </div>
+  <ng-template #empty><p>No department data is available.</p></ng-template>
+</section>

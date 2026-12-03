@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 380">
+ <defs><pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M0 24V0h24" fill="none" stroke="#a5b4fc" stroke-opacity=".26"/></pattern></defs>
+ <rect width="620" height="380" rx="22" fill="#27265b"/><rect width="620" height="380" rx="22" fill="url(#grid)"/>
+ <rect x="88" y="76" width="449" height="256" rx="16" fill="#181a46" stroke="#777ee8"/><path d="M120 113h97m-97 26h53" stroke="#c7d2fe" stroke-width="5" stroke-linecap="round"/><path d="M124 161v131h374m-374-44h374m-374-44h374" fill="none" stroke="#5559a0"/><path d="m144 271 58-31 55 9 64-57 62 17 91-51" fill="none" stroke="#a5f3fc" stroke-width="5" stroke-linejoin="round"/><g fill="#c4b5fd"><circle cx="144" cy="271" r="6"/><circle cx="202" cy="240" r="6"/><circle cx="257" cy="249" r="6"/><circle cx="321" cy="192" r="6"/><circle cx="383" cy="209" r="6"/><circle cx="474" cy="158" r="6"/></g><rect x="402" y="76" width="134" height="53" rx="10" fill="#c7d2fe"/><path d="m418 112 13-14 13 7 17-14m12 14h43" fill="none" stroke="#343574" stroke-width="4" stroke-linecap="round"/>
+</svg>

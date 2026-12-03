@@ -1,0 +1,15 @@
+<nx-card>
+  <div class="top">
+    <h3 class="type-label">{{ label }}</h3>
+    <span class="icon" aria-hidden="true"><ng-content select="[nxIcon]"></ng-content></span>
+  </div>
+  <div class="reading">
+    <p class="type-stat" *ngIf="metric !== null; else unavailable">{{ prefix }}{{ metric | number:'1.0-2' }}{{ suffix }}</p>
+    <ng-template #unavailable><p class="type-small">No data</p></ng-template>
+    <svg *ngIf="points as line" viewBox="0 0 96 38" aria-hidden="true">
+      <polyline [attr.points]="line" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+    </svg>
+  </div>
+  <p *ngIf="trend" class="trend type-small">{{ trendLabels[trend] }}<ng-container *ngIf="changeAmount !== null"> {{ changeAmount | number:'1.0-2' }}%</ng-container></p>
+  <p *ngIf="description" class="type-caption">{{ description }}</p>
+</nx-card>

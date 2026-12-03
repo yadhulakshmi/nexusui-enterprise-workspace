@@ -1,0 +1,13 @@
+.group { display: flex; flex-wrap: wrap; align-items: center; padding-inline-end: var(--space-2); }
+nx-avatar, .more { margin-inline-end: calc(-1 * var(--space-2)); border: 2px solid var(--surface); border-radius: 50%; }
+.more {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  min-inline-size: 2rem;
+  min-block-size: 2rem;
+  background: var(--primary-tint);
+  color: var(--primary);
+  font-size: var(--text-caption);
+  font-weight: var(--weight-bold);
+}

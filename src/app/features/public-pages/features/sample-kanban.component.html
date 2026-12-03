@@ -1,0 +1,22 @@
+<section class="stack" aria-labelledby="sample-tasks">
+  <h2 id="sample-tasks" class="type-section" tabindex="-1">Try the sample task board</h2>
+  <p>Choose a card to inspect its handoff, then change stages with the select control. These fictional tasks reset when you leave the page.</p>
+  <div><button type="button" [attr.aria-pressed]="urgentOnly" (click)="toggleUrgent()">Urgent tasks only</button></div>
+  <div class="board">
+    <section *ngFor="let stage of stages">
+      <h3>{{ stage }}</h3>
+      <ng-container *ngIf="visible(stage) as items">
+        <p *ngIf="!items.length" class="type-caption">No matching tasks</p>
+        <button *ngFor="let task of items" class="task" type="button" [attr.aria-pressed]="selectedId === task.id"
+          (click)="selectedId = task.id"><strong>{{ task.title }}</strong><span>{{ task.owner }}</span><nx-badge [value]="task.priority"></nx-badge></button>
+      </ng-container>
+    </section>
+  </div>
+  <div class="detail" *ngIf="selected as task">
+    <h3 class="type-card">{{ task.title }}</h3><p>{{ task.detail }}</p>
+    <label>Move task to <select #stage (change)="move(task, stage.value)">
+      <option *ngFor="let option of stages" [value]="option" [selected]="option === task.stage">{{ option }}</option>
+    </select></label>
+  </div>
+  <p class="sr-only" role="status">{{ message }}</p>
+</section>

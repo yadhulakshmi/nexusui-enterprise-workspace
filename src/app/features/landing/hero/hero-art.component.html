@@ -1,0 +1,20 @@
+<div class="composition" [attr.data-artwork]="artwork">
+  <img [src]="'assets/landing/' + artwork + '.svg'" [alt]="description" width="620" height="380">
+  <div class="float label type-caption">
+    <span class="status" aria-hidden="true"></span> Sample workspace
+  </div>
+  <div class="float detail" [ngSwitch]="artwork">
+    <ng-container *ngSwitchCase="'delivery'">
+      <div class="context-actions"><span class="type-label">Atlas rollout</span><nx-badge value="on-track"></nx-badge></div>
+      <nx-progress label="Sample project completion" [value]="72" [showLabel]="true"></nx-progress>
+    </ng-container>
+    <ng-container *ngSwitchCase="'people'">
+      <span class="type-label">Rollout team</span>
+      <div class="context-actions"><nx-avatar-group [people]="team" [maxVisible]="3"></nx-avatar-group><span class="type-caption">2 available</span></div>
+    </ng-container>
+    <ng-container *ngSwitchCase="'signals'">
+      <span class="type-label">On-time completion</span>
+      <div class="context-actions"><span class="type-section">92%</span><span class="trend type-caption">Up 8 points</span></div>
+    </ng-container>
+  </div>
+</div>

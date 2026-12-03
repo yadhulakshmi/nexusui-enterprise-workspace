@@ -1,0 +1,9 @@
+.top { padding-block:var(--space-3); }
+.ready { padding:clamp(var(--space-4),4vw,var(--space-7)); margin-block:var(--space-3) var(--space-7); border:1px solid var(--border); border-radius:var(--radius-lg); background:var(--surface); box-shadow:var(--elevation-raised); }
+.art { block-size:auto; border-radius:var(--radius-md); }
+dl { margin:0; --grid-min:13rem; }
+dl div { padding:var(--space-3); border-radius:var(--radius-md); background:var(--primary-tint); overflow-wrap:anywhere; }
+dt { font-weight:var(--weight-semibold); }
+dd { margin:0; color:var(--text-secondary); }
+a { color:var(--secondary-action-fg); }
+h1 { overflow-wrap:anywhere; }

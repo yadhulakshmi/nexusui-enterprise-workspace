@@ -1,0 +1,66 @@
+<section class="stack" aria-labelledby="feedback">
+  <nx-heading headingId="feedback" title="Feedback and states"></nx-heading>
+
+  <div class="responsive-grid feedback-grid">
+    <nx-card>
+      <div class="stack">
+        <h3 class="type-card">Alerts</h3>
+        <nx-alert *ngIf="alertVisible" title="Workspace news" description="The preview is ready to review." [dismissible]="true"
+          (dismissed)="alertVisible = false; restoreAlert.focus()"></nx-alert>
+        <nx-alert tone="success" description="The sample report was generated."></nx-alert>
+        <nx-alert tone="warning" description="Some tasks have no assigned owner."></nx-alert>
+        <nx-alert tone="danger" description="The sample refresh failed."></nx-alert>
+        <div><button #restoreAlert nxButton variant="outline" size="sm" (click)="alertVisible = !alertVisible">
+          {{ alertVisible ? 'Hide information alert' : 'Restore information alert' }}
+        </button></div>
+      </div>
+    </nx-card>
+    <nx-card>
+      <div class="stack">
+        <h3 class="type-card">Notifications</h3>
+        <div class="context-actions">
+          <button nxButton variant="outline" size="sm" (click)="toast('success')">Success</button>
+          <button nxButton variant="outline" size="sm" (click)="toast('info')">Information</button>
+          <button nxButton variant="outline" size="sm" (click)="toast('warning')">Warning</button>
+          <button nxButton variant="outline" size="sm" (click)="toast('error')">Error</button>
+          <button nxButton variant="ghost" size="sm" (click)="notifications.dismiss()">Dismiss toast</button>
+        </div>
+        <hr class="section-divider">
+        <h3 class="type-card">Confirmation dialogs</h3>
+        <div class="context-actions">
+          <button nxButton size="sm" (click)="confirm(false)">Approve sample</button>
+          <button nxButton variant="danger" size="sm" (click)="confirm(true)">Discard sample</button>
+        </div>
+        <p role="status" class="type-small result">{{ dialogResult() }}</p>
+      </div>
+    </nx-card>
+  </div>
+
+  <nx-card>
+    <div class="stack">
+      <div class="loading-heading">
+        <h3 class="type-card">Loading placeholders</h3>
+        <button nxButton variant="outline" size="sm" (click)="loading = !loading">{{ loading ? 'Show loaded content' : 'Show loading' }}</button>
+      </div>
+      <p class="sr-only" role="status">{{ loading ? 'Sample content is loading.' : 'Sample content loaded.' }}</p>
+      <div [attr.aria-busy]="loading" aria-label="Sample report" role="region">
+        <div *ngIf="loading; else report" class="responsive-grid loading-grid">
+          <nx-skeleton variant="avatar"></nx-skeleton>
+          <nx-skeleton variant="text" [count]="4"></nx-skeleton>
+          <nx-skeleton variant="card"></nx-skeleton>
+          <nx-skeleton variant="kpi"></nx-skeleton>
+          <nx-skeleton variant="table" [count]="2"></nx-skeleton>
+        </div>
+        <ng-template #report><p>Delivery report loaded. 24 tasks are ready for review.</p></ng-template>
+      </div>
+    </div>
+  </nx-card>
+
+  <div class="responsive-grid">
+    <nx-content-state *ngFor="let state of states" [variant]="state.variant" [heading]="state.heading"
+      [description]="state.description" [primaryLabel]="state.action" [secondaryLabel]="state.secondary || ''"
+      (primaryAction)="stateAction(state.action, state.heading)"
+      (secondaryAction)="stateAction(state.secondary || '', state.heading)"></nx-content-state>
+  </div>
+  <p role="status" class="type-small result">{{ stateResult }}</p>
+</section>

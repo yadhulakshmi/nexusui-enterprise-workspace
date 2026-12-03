@@ -1,0 +1,45 @@
+<article class="container container--wide page">
+  <header class="hero">
+    <div class="stack">
+      <p class="type-label">NexusUI Features</p>
+      <h1 class="type-display">Follow work from planning to delivery</h1>
+      <p class="type-body">Try a sample task board, inspect a release plan, and see which workspace tools are available today.</p>
+      <div class="context-actions"><a class="primary" [routerLink]="pages.features.route" fragment="feature-explorer">Explore capabilities</a>
+        <a [routerLink]="pages.platform.route">Visit the platform</a></div>
+    </div>
+    <img src="assets/public/features-console.svg" width="600" height="400" alt="">
+  </header>
+
+  <section class="stack" aria-labelledby="feature-explorer">
+    <h2 id="feature-explorer" tabindex="-1" class="type-section">Explore feature capabilities</h2>
+    <div class="context-actions filters" role="group" aria-label="Feature categories">
+      <button *ngFor="let item of categories" type="button" [attr.aria-pressed]="category === item" (click)="category = item">{{ item }}</button>
+    </div>
+    <p class="sr-only" role="status">{{ visible.length }} capabilities shown</p>
+    <div class="cards">
+      <article *ngFor="let item of visible"><p class="type-label">{{ item.status }}</p><h3 class="type-card">{{ item.title }}</h3><p>{{ item.description }}</p></article>
+    </div>
+    <p *ngIf="!visible.length">No capabilities match this category.</p>
+  </section>
+
+  <nx-feature-previews></nx-feature-previews>
+
+  <section class="stack" aria-labelledby="feature-showcase" nxReveal="fade">
+    <h2 id="feature-showcase" tabindex="-1" class="type-section">Feature showcase</h2>
+    <p>Three illustrative perspectives on one delivery cycle.</p>
+    <nx-carousel label="Feature showcase" presentation="showcase" [slides]="slides" [slideTemplate]="slide"></nx-carousel>
+    <ng-template #slide let-preview>
+      <div class="showcase"><img [src]="preview.image" width="480" height="270" alt="" loading="lazy">
+        <div><h3 class="type-card">{{ preview.label }}</h3><p>{{ preview.detail }}</p></div></div>
+    </ng-template>
+  </section>
+
+  <section class="stack" aria-labelledby="capability-matrix">
+    <h2 id="capability-matrix" tabindex="-1" class="type-section">Capability matrix</h2>
+    <table><caption class="sr-only">Current and planned feature capabilities</caption>
+      <thead><tr><th scope="col">Category</th><th scope="col">Capability</th><th scope="col">Availability</th></tr></thead>
+      <tbody><tr *ngFor="let item of capabilities"><td>{{ item.category }}</td><th scope="row">{{ item.title }}</th><td>{{ item.status }}</td></tr></tbody>
+    </table>
+  </section>
+  <nx-product-page-end [questions]="questions" [next]="pages.platform"></nx-product-page-end>
+</article>

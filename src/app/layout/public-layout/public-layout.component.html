@@ -1,0 +1,40 @@
+<a class="skip" href="#main-content" (click)="skip($event)">Skip to content</a>
+<header #header (focusout)="focusLeft($event)">
+  <div class="container container--wide bar">
+    <a class="brand" routerLink="/" aria-label="NexusUI home">
+      <img class="brand__light" src="assets/brand/nexusui-logo.svg" width="172" height="40" alt="">
+      <img class="brand__dark" src="assets/brand/nexusui-logo-dark.svg" width="172" height="40" alt="">
+    </a>
+    <button #menuToggle nxButton class="menu-toggle" variant="outline" aria-controls="public-menu"
+      [attr.aria-expanded]="menuOpen" (click)="toggleMenu()">{{ menuOpen ? 'Close menu' : 'Menu' }}</button>
+    <div id="public-menu" class="menu" [class.open]="menuOpen">
+      <nav aria-label="Main navigation" (pointerleave)="hoverCategory($event)">
+        <ul>
+          <li *ngFor="let category of categories" [id]="'public-category-' + category.page.id"
+            (pointerenter)="hoverCategory($event, category.groups ? category.page.id : undefined)">
+            <div class="entry">
+              <a [routerLink]="category.page.route" [class.active]="activeRoute === category.page.route"
+                [attr.aria-current]="currentState(category.page.route)">{{ category.page.label }}</a>
+              <button *ngIf="category.groups" class="disclosure" type="button"
+                [attr.aria-label]="category.page.label + ' links'"
+                [attr.aria-controls]="'public-panel-' + category.page.id"
+                [attr.aria-expanded]="categoryOpen === category.page.id"
+                (click)="toggleCategory(category.page.id)"><span aria-hidden="true">⌄</span></button>
+            </div>
+            <div *ngIf="category.groups" class="dropdown" [id]="'public-panel-' + category.page.id"
+              [hidden]="categoryOpen !== category.page.id" (pointerenter)="holdPanel($event)">
+              <app-public-mega-panel *ngIf="categoryOpen === category.page.id" [category]="category"></app-public-mega-panel>
+            </div>
+          </li>
+        </ul>
+      </nav>
+      <div class="context-actions actions">
+        <app-theme-switcher></app-theme-switcher>
+        <a [routerLink]="account.signIn.route">{{ account.signIn.label }}</a>
+        <a class="start" [routerLink]="account.start.route">{{ account.start.label }}</a>
+      </div>
+    </div>
+  </div>
+</header>
+<main #main id="main-content" tabindex="-1"><router-outlet></router-outlet></main>
+<app-public-footer [showPreviews]="showPreviews"></app-public-footer>

@@ -1,0 +1,8 @@
+<nav *ngIf="items.length" aria-label="Breadcrumb">
+  <ol class="context-actions">
+    <li *ngFor="let item of items; let last = last">
+      <a *ngIf="item.url && !last; else label" [routerLink]="item.url">{{ item.label }}</a>
+      <ng-template #label><span [attr.aria-current]="last ? 'page' : null">{{ item.label }}</span></ng-template>
+    </li>
+  </ol>
+</nav>

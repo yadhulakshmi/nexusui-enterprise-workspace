@@ -1,0 +1,20 @@
+<section class="grid" aria-labelledby="connected-workspace">
+  <div class="map" role="group" aria-label="Explore the workspace ecosystem">
+    <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+      <rect x="3" y="5" width="94" height="90" rx="13" fill="none"/>
+      <path *ngFor="let node of nodes" [attr.d]="'M50 50 L' + node.x + ' ' + node.y" [class.active]="node === active"/>
+    </svg>
+    <span class="hub">NexusUI<br>Workspace</span>
+    <button *ngFor="let node of nodes" type="button" [style.--x]="node.x + '%'" [style.--y]="node.y + '%'"
+      [attr.aria-pressed]="node === active" (click)="active = node">{{ node.name }}</button>
+  </div>
+  <div class="copy stack">
+    <h2 class="type-section" id="connected-workspace" tabindex="-1">Connected workspace ecosystem</h2>
+    <p>Select a capability to see how it fits into the demo.</p>
+    <div class="detail" aria-live="polite">
+      <p class="type-label">{{ active.status }}</p>
+      <h3 class="type-card">{{ active.name }}</h3>
+      <p>{{ active.description }}</p>
+    </div>
+  </div>
+</section>

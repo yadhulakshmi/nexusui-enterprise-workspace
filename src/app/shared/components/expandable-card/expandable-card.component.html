@@ -1,0 +1,10 @@
+<nx-card [interactive]="true">
+  <details #disclosure [open]="open" (toggle)="toggled(disclosure.open)">
+    <summary class="type-card">
+      <span>{{ label }}</span>
+      <span class="hint type-small" aria-hidden="true"><span class="more">Show more</span><span class="less">Show less</span></span>
+      <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="m3 6 5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.75"/></svg>
+    </summary>
+    <div class="content fade-in"><ng-content></ng-content></div>
+  </details>
+</nx-card>

@@ -1,0 +1,13 @@
+<div role="heading" [attr.aria-level]="headingLevel">
+  <button #trigger type="button" class="trigger" [id]="id + '-trigger'" [disabled]="disabled"
+    [attr.aria-expanded]="isExpanded()" [attr.aria-controls]="id + '-panel'" (click)="toggle()">
+    <span class="icon" aria-hidden="true"><ng-content select="[nxIcon]"></ng-content></span>
+    <span class="name">{{ label }}<small [hidden]="!status">{{ status }}</small></span>
+    <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="m3 6 5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.75"/></svg>
+  </button>
+</div>
+<div #body class="body" [class.expanded]="isExpanded()" role="region" [id]="id + '-panel'"
+  [attr.aria-labelledby]="id + '-trigger'" [attr.aria-hidden]="isExpanded() ? null : 'true'"
+  [attr.inert]="isExpanded() ? null : ''">
+  <div class="clip"><div class="content"><ng-content></ng-content></div></div>
+</div>

@@ -1,0 +1,65 @@
+<ng-container *ngIf="!completed(); else success">
+  <div class="stack intro">
+    <h1 class="type-page">{{ copy[mode].title }}</h1>
+    <p>{{ copy[mode].description }}</p>
+    <p class="disclosure type-small">Frontend simulation. Use fictional details and a password you have never used elsewhere.</p>
+  </div>
+
+  <form class="stack" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <fieldset class="stack" [disabled]="busy()">
+      <div *ngIf="mode === 'login'" class="demo-choice stack">
+        <label class="type-label" for="auth-demo-identity">Fill in a demo identity</label>
+        <select #identity id="auth-demo-identity" class="field-control" (change)="choosePreset(identity.value)">
+          <option value="">Choose a role</option>
+          <option *ngFor="let profile of presets" [value]="profile.email">{{ roles[profile.role] }} · {{ profile.email }}</option>
+        </select>
+        <p class="type-caption">Shared demo password <code>{{ credential }}</code></p>
+        <div *ngIf="localProfiles.length" class="stack">
+          <p class="type-caption">Resume a profile from this app run without a password.</p>
+          <button *ngFor="let profile of localProfiles" nxButton size="sm" variant="outline" (click)="resume(profile.email)">Continue as {{ profile.name }}</button>
+        </div>
+      </div>
+      <app-auth-field *ngIf="mode === 'register'" controlId="auth-name" label="Full name" autocomplete="name"
+        [control]="form.controls.name" [error]="fieldMessage('name')"></app-auth-field>
+      <app-auth-field *ngIf="mode !== 'reset'" controlId="auth-email" label="Email address" type="email"
+        [autocomplete]="mode === 'login' ? 'username' : 'email'" [control]="form.controls.email"
+        [error]="fieldMessage('email')"></app-auth-field>
+      <app-auth-field *ngIf="mode !== 'forgot'" controlId="auth-password" [label]="mode === 'reset' ? 'New password' : 'Password'" type="password"
+        [autocomplete]="mode === 'login' ? 'current-password' : 'new-password'" [control]="form.controls.password"
+        [error]="fieldMessage('password')"></app-auth-field>
+      <app-password-strength *ngIf="requiresStrength" [password]="form.controls.password.value"></app-password-strength>
+      <app-auth-field *ngIf="requiresStrength" controlId="auth-confirm" label="Confirm password" type="password"
+        autocomplete="new-password" [control]="form.controls.confirm" [error]="fieldMessage('confirm')"></app-auth-field>
+      <div *ngIf="mode === 'login'" class="context-actions alternate">
+        <label class="check"><input type="checkbox" formControlName="remember"> Remember this demo session</label>
+        <a routerLink="/auth/forgot-password">Forgot password?</a>
+      </div>
+      <div *ngIf="mode === 'register'">
+        <label class="check"><input type="checkbox" formControlName="acknowledge" required
+          [attr.aria-invalid]="submitted && form.controls.acknowledge.invalid ? 'true' : null"
+          [attr.aria-describedby]="submitted && form.controls.acknowledge.invalid ? 'auth-ack-error' : null">
+          I’m using fictional details for this demonstration.
+        </label>
+        <p *ngIf="submitted && form.controls.acknowledge.invalid" id="auth-ack-error" class="error type-small">Confirm that you are using demo details.</p>
+      </div>
+      <button nxButton type="submit" [loading]="busy()" [fullWidth]="true">{{ copy[mode].action }}</button>
+    </fieldset>
+    <p class="type-small" role="status" [class.sr-only]="!busy()">{{ busy() ? 'Running the demo request.' : '' }}</p>
+    <p *ngIf="message()" class="error type-small">{{ message() }}</p>
+  </form>
+
+  <p class="type-small" *ngIf="mode === 'login'; else returnLink">New here? <a routerLink="/auth/register">Create a demo profile</a></p>
+  <ng-template #returnLink><p class="type-small"><a routerLink="/auth/login">Return to sign in</a></p></ng-template>
+</ng-container>
+<ng-template #success>
+  <div class="stack">
+    <img src="assets/auth/access-complete.svg" width="120" height="96" alt="">
+    <h1 class="type-page" id="auth-complete" tabindex="-1">{{ mode === 'forgot' ? 'Recovery simulation complete' : 'Reset simulation complete' }}</h1>
+    <p *ngIf="mode === 'forgot'; else resetDone">This is the same confirmation for every sample email. Continue to try the reset form directly.</p>
+    <ng-template #resetDone><p>The demo validated your entries and discarded them. Sign in with the original demo password to return to the welcome page.</p></ng-template>
+    <div class="context-actions">
+      <a *ngIf="mode === 'forgot'" routerLink="/auth/reset-password">Continue to reset demo</a>
+      <a routerLink="/auth/login">Return to sign in</a>
+    </div>
+  </div>
+</ng-template>

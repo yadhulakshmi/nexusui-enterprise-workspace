@@ -1,0 +1,160 @@
+<article class="container container--wide page stack" *ngIf="model() as vm; else missing">
+  <header class="hero"><div class="stack">
+    <p class="type-caption">{{ vm.project.code }} · <a [routerLink]="['/workspace/departments',vm.project.departmentId]">{{ vm.department }}</a> <span *ngIf="vm.project.archived">· Archived</span></p>
+    <h1 class="type-page">{{ vm.project.name }}</h1>
+    <div class="context-actions"><a routerLink="/workspace/documents" [queryParams]="{project:vm.project.id}">Project documents</a>
+      <a routerLink="/workspace/activity" [queryParams]="{project:vm.project.id}">Project activity</a></div>
+    <p>{{ vm.project.status | titlecase }} · {{ vm.project.health | titlecase }} · {{ vm.project.priority | titlecase }} priority</p>
+    <div class="context-actions"><a [routerLink]="path">Project portfolio</a>
+      <a *ngIf="manage() && !vm.project.archived" [routerLink]="[path,vm.project.id,'edit']">Edit project</a></div>
+  </div><img src="assets/workspace/executive-signal.svg" width="460" height="240" alt=""></header>
+  <nav class="context-actions panel" aria-label="Project sections">
+    <ng-container *ngFor="let section of sections"><a *ngIf="!section.manage || manage()" [routerLink]="[path,vm.project.id]"
+      [fragment]="section.id" routerLinkActive="current-section" ariaCurrentWhenActive="location"
+      [routerLinkActiveOptions]="{ paths: 'exact', fragment: 'exact', matrixParams: 'ignored', queryParams: 'ignored' }">{{ section.label }}</a></ng-container>
+  </nav>
+  <p *ngIf="error" role="alert" class="panel error">{{ error }}</p>
+  <section class="panel stack"><h2 id="project-overview" tabindex="-1" class="type-section">Project overview</h2>
+    <p>{{ vm.project.description }}</p>
+    <dl class="figures"><div><dt>Project manager</dt><dd>{{ vm.manager }}</dd></div>
+      <div><dt>Schedule (UTC)</dt><dd>{{ vm.project.start }} to {{ vm.project.target }}</dd></div>
+      <div><dt>Completed tasks</dt><dd>{{ vm.completed }} of {{ vm.tasks.length }}</dd></div>
+      <div><dt>Open milestones</dt><dd>{{ vm.openMilestones }}</dd></div>
+      <div *ngIf="manage()"><dt>Budget</dt><dd>{{ vm.project.budget | currency:'USD' }}</dd></div></dl>
+    <nx-progress [value]="vm.project.progress" [showLabel]="true" label="Recorded project progress"></nx-progress>
+    <p class="type-caption">Progress is a separately recorded project measure. Task completion is shown independently.</p>
+    <p *ngIf="vm.activity[0] as latest">Latest recorded activity · {{ latest.description }}</p>
+    <p *ngIf="vm.rules?.reasons?.length">{{ vm.rules?.reasons?.join(' · ') }}</p>
+  </section>
+
+  <section class="panel stack"><h2 id="project-tasks" tabindex="-1" class="type-section">Tasks</h2>
+    <div class="context-actions">
+      <a *ngIf="manage() && !vm.project.archived && vm.project.status !== 'completed'" routerLink="/workspace/tasks/new" [queryParams]="{project:vm.project.id}">Create task</a>
+      <a routerLink="/workspace/tasks" [queryParams]="{project:vm.project.id,archive:vm.project.archived ? 'archived' : null}">Task portfolio</a>
+      <ng-container *ngIf="!vm.project.archived">
+        <a routerLink="/workspace/kanban" [queryParams]="{project:vm.project.id}">Kanban</a>
+        <a routerLink="/workspace/timeline" [queryParams]="{project:vm.project.id}">Timeline</a>
+        <a routerLink="/workspace/calendar" [queryParams]="{project:vm.project.id}">Calendar</a>
+      </ng-container>
+    </div>
+    <p>{{ vm.completed }} completed · {{ vm.overdue }} overdue open tasks</p>
+    <div class="context-actions"><label>Find tasks <input type="search" #query (input)="taskQuery=query.value"></label>
+      <label>Status <select #status (change)="taskStatus=status.value"><option value="">All</option><option>planned</option><option>active</option><option>blocked</option><option>completed</option></select></label>
+      <label>Sort <select #order (change)="taskOrder=order.value"><option value="due">Due date</option><option value="title">Title</option></select></label></div>
+    <p *ngIf="!tasks.length">No tasks match.</p>
+    <details *ngFor="let task of tasks"><summary>{{ task.title }} · {{ task.status | titlecase }}</summary>
+      <p><a [routerLink]="['/workspace/tasks',task.id]">Open task</a> <a *ngIf="manage() && !vm.project.archived && vm.project.status !== 'completed'" [routerLink]="['/workspace/tasks',task.id,'edit']">Edit task</a></p>
+      <p>{{ task.description }}</p><p>{{ task.priority | titlecase }} · Due {{ task.due }} UTC · {{ personName(task.assigneeId) }}
+        <span *ngIf="task.status !== 'completed' && task.due < vm.asOf"> · Overdue</span></p></details>
+  </section>
+
+  <section class="panel stack"><h2 id="project-milestones" tabindex="-1" class="type-section">Milestones</h2>
+    <div class="context-actions"><label>Milestone status <select #milestones (change)="milestoneStatus=milestones.value">
+      <option value="">All</option><option value="open">Open</option><option value="completed">Completed</option></select></label>
+      <button *ngIf="manage() && !vm.project.archived && vm.project.status !== 'completed'" (click)="openMilestone()">Add milestone</button></div>
+    <p *ngIf="!vm.milestones.length">No milestones are recorded.</p>
+    <ol class="timeline"><ng-container *ngFor="let item of vm.milestones">
+      <li *ngIf="!milestoneStatus || (milestoneStatus === 'completed') === (item.status === 'completed')">
+        <strong>{{ item.title }}</strong><p>{{ item.target }} UTC · {{ item.status === 'completed' ? 'Completed' : item.target < vm.asOf ? 'Overdue' : 'Upcoming' }}
+          · {{ personName(item.memberId) }}</p><p *ngIf="item.completed">Completed {{ item.completed }} UTC</p>
+        <div *ngIf="manage() && !vm.project.archived" class="context-actions">
+          <button (click)="openMilestone(item)">Edit milestone</button>
+          <button *ngIf="vm.project.status !== 'completed'" (click)="run({type:'milestone-state',id:vm.project.id,recordId:item.id,complete:item.status !== 'completed'})">
+            {{ item.status === 'completed' ? 'Reopen milestone' : 'Complete milestone' }}</button>
+          <button *ngIf="item.status !== 'completed'" (click)="confirm({type:'delete-milestone',id:vm.project.id,recordId:item.id},
+            'Remove milestone?', 'This permanently removes the milestone target.')">Remove milestone</button>
+        </div>
+      </li></ng-container></ol>
+    <form *ngIf="milestoneEditor !== null && manage() && !vm.project.archived" [formGroup]="milestoneForm" (ngSubmit)="saveMilestone(vm.project.id)" class="fields">
+      <label>Milestone title <input formControlName="title" maxlength="120" required></label>
+      <label>Target <input type="date" formControlName="target" required></label>
+      <label>Owner <select formControlName="memberId"><option *ngFor="let person of vm.people" [value]="person.id">{{ person.name }}</option></select></label>
+      <div class="context-actions"><button type="submit">Save milestone</button><button type="button" (click)="milestoneEditor=null">Cancel</button></div>
+    </form>
+  </section>
+
+  <section class="panel stack"><h2 id="project-team" tabindex="-1" class="type-section">Team</h2>
+    <nx-avatar-group [people]="vm.people"></nx-avatar-group>
+    <div *ngIf="manage()" class="context-actions">
+      <a *ngIf="!vm.project.archived" routerLink="/workspace/resources" [queryParams]="{project:vm.project.id}">View project allocations</a>
+      <a *ngIf="!vm.project.archived" routerLink="/workspace/resources/schedule" [queryParams]="{project:vm.project.id}">Resource schedule</a>
+      <a routerLink="/workspace/timesheets" [queryParams]="{project:vm.project.id}">Project timesheets</a></div>
+    <ul class="tiles"><li *ngFor="let person of vm.team">
+      <strong><a [routerLink]="['/workspace/team',person.id]">{{ person.name }}</a></strong><p>{{ person.department }} · {{ person.tasks }} assigned tasks</p>
+      <p *ngIf="manage()">{{ person.allocated | number:'1.0-2' }} allocated hours · next seven UTC days</p>
+      <button *ngIf="manage() && !vm.project.archived && person.id !== vm.project.managerId" (click)="updateTeam(person.id,false)">Remove {{ person.name }}</button>
+    </li></ul>
+    <div class="context-actions" *ngIf="manage() && !vm.project.archived">
+      <label>Find available members <input type="search" #search (input)="memberQuery=search.value"></label>
+      <label>Assign member <select #member><option value="">Choose member</option><option *ngFor="let item of candidates" [value]="item.id">{{ item.name }}</option></select></label>
+      <button (click)="updateTeam(member.value,true)">Assign</button>
+      <a [routerLink]="[path,vm.project.id,'edit']">Change project manager</a>
+    </div>
+  </section>
+
+  <section *ngIf="manage()" class="panel stack"><h2 id="project-financials" tabindex="-1" class="type-section">Financials</h2>
+    <p>Fictional USD · Actual cost is maintained manually.</p>
+    <dl class="figures"><div><dt>Budget</dt><dd>{{ vm.project.budget | currency:'USD' }}</dd></div>
+      <div><dt>Actual cost</dt><dd>{{ vm.project.actualCost | currency:'USD' }}</dd></div>
+      <div><dt>Remaining</dt><dd>{{ remaining(vm.project.budget, vm.project.actualCost) | currency:'USD' }}</dd></div>
+      <div><dt>Variance (budget − actual)</dt><dd>{{ vm.project.budget - vm.project.actualCost | currency:'USD' }}</dd></div>
+      <div><dt>Utilization</dt><dd>{{ vm.project.budget ? ((vm.project.actualCost / vm.project.budget) | percent:'1.0-2') : 'Unavailable' }}</dd></div></dl>
+    <p *ngIf="vm.project.actualCost > vm.project.budget">Actual cost exceeds budget.</p>
+    <nx-progress *ngIf="vm.project.budget" label="Budget consumption, capped visually at 100 percent" [value]="vm.project.actualCost / vm.project.budget * 100"></nx-progress>
+    <div *ngIf="!vm.project.archived && !financing"><button (click)="openFinance()">Edit financials</button></div>
+    <form *ngIf="financing && !vm.project.archived" [formGroup]="money" (ngSubmit)="saveFinance(vm.project.id)" class="context-actions">
+      <label>Budget <input type="number" step=".01" min="0" formControlName="budget"></label>
+      <label>Actual cost <input type="number" step=".01" min="0" formControlName="actualCost"></label>
+      <button type="submit">Save financials</button><button type="button" (click)="financing=false">Cancel</button>
+    </form>
+  </section>
+
+  <section class="panel stack"><h2 id="project-risks" tabindex="-1" class="type-section">Risks</h2>
+    <h3 class="type-card">Calculated delivery indicators</h3><ul *ngIf="vm.rules?.reasons?.length || (manage() && vm.rules?.overrun); else clear">
+      <li *ngFor="let rule of vm.rules?.reasons">{{ rule }}</li><li *ngIf="manage() && vm.rules?.overrun">Actual cost exceeds budget.</li></ul>
+    <ng-template #clear><p>No current delivery flags.</p></ng-template>
+    <h3 class="type-card">Manual risk register</h3><p *ngIf="!vm.risks.length">No risks have been recorded.</p>
+    <details *ngFor="let risk of vm.risks"><summary>{{ risk.title }} · {{ risk.severity | titlecase }} · {{ risk.status | titlecase }}</summary>
+      <p>{{ risk.description }}</p><p>Mitigation: {{ risk.mitigation || 'Not recorded' }}</p><p>Owner: {{ personName(risk.memberId) }}</p>
+      <div *ngIf="manage() && !vm.project.archived" class="context-actions">
+        <button (click)="openRisk(risk)">Edit risk</button>
+        <button *ngFor="let state of riskStates" [disabled]="risk.status === state"
+          (click)="run({type:'risk-state',id:vm.project.id,recordId:risk.id,status:state})">Mark {{ state }}</button>
+        <button (click)="confirm({type:'delete-risk',id:vm.project.id,recordId:risk.id},'Remove risk?','This removes the risk record.')">Remove risk</button>
+      </div>
+    </details>
+    <div *ngIf="manage() && !vm.project.archived"><button (click)="openRisk()">Record a risk</button></div>
+    <form *ngIf="riskEditor !== null && manage() && !vm.project.archived" [formGroup]="riskForm" (ngSubmit)="saveRisk(vm.project.id)" class="fields">
+      <label>Risk title <input formControlName="title" maxlength="120" required></label>
+      <label>Description <textarea formControlName="description" maxlength="1200" required></textarea></label>
+      <label>Severity <select formControlName="severity"><option *ngFor="let value of priorities" [value]="value">{{ value | titlecase }}</option></select></label>
+      <label>Mitigation <textarea formControlName="mitigation" maxlength="1200"></textarea></label>
+      <label>Owner <select formControlName="memberId"><option value="">Unassigned</option><option *ngFor="let item of vm.people" [value]="item.id">{{ item.name }}</option></select></label>
+      <div class="context-actions"><button type="submit">Save risk</button><button type="button" (click)="riskEditor=null">Cancel</button></div>
+    </form>
+  </section>
+
+  <section class="panel stack"><h2 id="project-activity" tabindex="-1" class="type-section">Project activity</h2>
+    <label>Activity type <select #type (change)="activityType=type.value"><option value="">All activity</option>
+      <ng-container *ngFor="let value of activityTypes"><option *ngIf="value !== 'financial' || manage()" [value]="value">{{ value | titlecase }}</option></ng-container></select></label>
+    <p *ngIf="!vm.activity.length">No activity has been recorded.</p>
+    <ng-container *ngFor="let event of vm.activity"><details *ngIf="!activityType || event.category === activityType">
+      <summary>{{ event.description }}</summary><p>{{ actor(event) }} · {{ event.timestamp | date:'medium':'UTC' }} UTC</p>
+    </details></ng-container>
+  </section>
+
+  <section *ngIf="manage()" class="panel stack"><h2 id="project-settings" tabindex="-1" class="type-section">Project settings</h2>
+    <div class="context-actions">
+      <button *ngFor="let state of vm.project.archived ? [] : states[vm.project.status]"
+        (click)="confirm({type:'state',id:vm.project.id,status:state}, 'Change project status?', 'Open tasks or milestones may block completion.')">Move to {{ state | titlecase }}</button>
+      <button (click)="confirm({type:'duplicate', id:vm.project.id},'Duplicate project?','Copies configuration and budget, with zero cost and no related records.')">Duplicate</button>
+      <button (click)="confirm({type:vm.project.archived ? 'restore' : 'archive',id:vm.project.id}, vm.project.archived ? 'Restore project?' : 'Archive project?',
+        'Archiving retains project history and removes the project from current dashboard scope.')">{{ vm.project.archived ? 'Restore' : 'Archive' }}</button>
+    </div>
+    <p *ngIf="admin() && vm.deletionReason">{{ vm.deletionReason }}</p>
+    <div *ngIf="admin() && !vm.deletionReason"><button (click)="confirm({type:'delete',id:vm.project.id},'Permanently delete project?',
+      'This cannot be undone. Local project-only events are also removed.')">Permanently delete</button></div>
+  </section>
+</article>
+<ng-template #missing><article class="container container--wide page stack"><h1 class="type-page">Project not found</h1>
+  <p>The project may have been removed or it may belong to another demo identity.</p><a [routerLink]="path">Return to portfolio</a></article></ng-template>

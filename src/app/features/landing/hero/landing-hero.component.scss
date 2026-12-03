@@ -1,0 +1,13 @@
+@use '../../../../styles/abstracts/breakpoints' as bp;
+.hero { background: radial-gradient(ellipse at 8% 42%, var(--page) 18%, transparent 76%); }
+.heading { justify-content: space-between; }
+h1 { color: var(--secondary-action-fg); }
+.split { display: grid; align-items: center; gap: var(--space-5); }
+.copy { --stack-gap: var(--space-4); }
+h2 { font-size: clamp(2.2rem, 1.8rem + 2.5vw, 4.4rem); max-inline-size: 16ch; }
+p { color: var(--text-secondary); max-inline-size: 46ch; }
+a { display: inline-flex; align-items: center; min-block-size: 2.75rem; padding: var(--space-2) var(--space-3); border-radius: var(--radius-sm); font-weight: var(--weight-semibold); }
+.primary { background: var(--primary); color: var(--on-primary); text-decoration: none; }
+.primary:hover { background: var(--primary-hover); }
+.secondary { color: var(--secondary-action-fg); text-underline-offset: .2em; }
+@include bp.up(tablet) { .split { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); } }

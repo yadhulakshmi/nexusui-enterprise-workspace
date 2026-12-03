@@ -1,0 +1,26 @@
+.dashboard { display:grid; gap:var(--space-6); }
+.hero,.portfolio,.metrics { display:grid; gap:var(--space-3); }
+.hero { align-items:center; padding:clamp(var(--space-3),4vw,var(--space-6)); background:linear-gradient(130deg,var(--surface),var(--primary-tint)); border-radius:var(--radius-lg); border:1px solid var(--border); }
+.hero img { inline-size:100%; block-size:auto; border-radius:var(--radius-md); }
+a { color:var(--secondary-action-fg); }
+.primary { color:var(--on-primary); background:var(--primary); padding:var(--space-2); border-radius:var(--radius-sm); }
+.section-nav,.metrics article { padding:var(--space-3); background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-md); }
+.metrics { grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr)); }
+.metrics article { min-inline-size:0; border-block-start:3px solid var(--primary); }
+.metrics strong { font-size:var(--text-stat); color:var(--primary); font-variant-numeric:tabular-nums; }
+.metrics small { font-size:var(--text-body); }
+.metrics p,.metrics h3 { font-size:var(--text-small); }
+h2,h3,p { margin:0; }
+.heading { justify-content:space-between; }
+button { min-block-size:2.75rem; padding-inline:var(--space-2); border:1px solid var(--border); border-radius:var(--radius-sm); background:var(--surface); color:var(--text); cursor:pointer; }
+button[aria-pressed='true'] { border-color:var(--primary); background:var(--primary-tint); font-weight:700; }
+.health { padding-inline-start:var(--space-4); }
+.health li::marker { color:var(--tone,var(--primary)); }
+[data-health='on-track'] { --tone:var(--success-fg); }
+[data-health='at-risk'] { --tone:var(--warning-fg); }
+[data-health='delayed'] { --tone:var(--danger-fg); }
+@media (min-width:56rem) { .hero,.portfolio { grid-template-columns:minmax(0,3fr) minmax(0,2fr); } }
+@media (prefers-reduced-motion:no-preference) {
+  .hero img { animation:signal-in var(--duration-normal) var(--ease-standard); }
+  @keyframes signal-in { from { opacity:.75; transform:translateY(4px); } }
+}

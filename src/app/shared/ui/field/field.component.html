@@ -1,0 +1,4 @@
+<label [attr.for]="controlId" class="type-label">{{ label }} <span [hidden]="!required" aria-hidden="true">*</span></label>
+<ng-content></ng-content>
+<p [id]="controlId + '-help'" class="type-caption" [hidden]="!helper">{{ helper }}</p>
+<p [id]="controlId + '-error'" class="type-small error" [hidden]="!error">{{ error }}</p>

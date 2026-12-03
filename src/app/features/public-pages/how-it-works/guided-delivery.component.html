@@ -1,0 +1,26 @@
+<section class="guide stack" aria-labelledby="guided-demo">
+  <h2 id="guided-demo" tabindex="-1" class="type-section">Try a guided delivery</h2>
+  <p>Make decisions for a fictional release. Choices reset when you leave this page.</p>
+  <div class="progress" aria-live="polite">Step {{ step + 1 }} of {{ prompts.length + 1 }}</div>
+  <progress [value]="step + 1" [max]="prompts.length + 1" aria-label="Walkthrough progress"></progress>
+  <h3 class="type-card" #stepTitle tabindex="-1">{{ prompt?.title || 'Your delivery summary' }}</h3>
+  <form class="stack" (submit)="next($event)">
+    <ng-container *ngIf="prompt as active; else summary">
+      <label for="delivery-choice">{{ active.label }}</label>
+      <select id="delivery-choice" #choice (change)="choose(choice.value)"
+        [attr.aria-invalid]="error ? 'true' : null" [attr.aria-describedby]="error ? 'delivery-error' : null">
+        <option value="" [selected]="!answers[step]">Choose an option</option>
+        <option *ngFor="let option of active.options" [value]="option" [selected]="answers[step] === option">{{ option }}</option>
+      </select>
+      <p *ngIf="error" id="delivery-error" role="alert">{{ error }}</p>
+    </ng-container>
+    <ng-template #summary>
+      <dl><ng-container *ngFor="let item of prompts; let index = index"><dt>{{ item.label }}</dt><dd>{{ answers[index] }}</dd></ng-container></dl>
+    </ng-template>
+    <div class="context-actions">
+      <button type="button" (click)="previous()" [disabled]="step === 0">Previous</button>
+      <button *ngIf="prompt" type="submit" class="primary">Next</button>
+      <button type="button" (click)="reset()">Reset demonstration</button>
+    </div>
+  </form>
+</section>

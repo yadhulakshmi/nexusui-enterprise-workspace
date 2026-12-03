@@ -1,0 +1,39 @@
+<div (keydown)="keys($event)">
+  <label class="type-label" for="workspace-search-input">Search workspace</label>
+  <div class="context-actions">
+    <input #search cdkFocusInitial id="workspace-search-input" type="search" class="field-control" maxlength="120" autocomplete="off"
+      placeholder="Search destinations and actions" [value]="query" (input)="filter(search.value)">
+    <button *ngIf="query" nxButton size="sm" variant="ghost" (click)="clear()">Clear search</button>
+  </div>
+  <p class="type-caption">Use ↑ and ↓ to move, Enter to run, or Escape to close.</p>
+  <p *ngIf="!groups.length" role="status">No matching destinations or actions.</p>
+  <section *ngFor="let group of groups">
+    <h3 class="type-label">{{ group.name }}</h3>
+    <ul class="control-list">
+      <li *ngFor="let command of group.results">
+        <button *ngIf="command.action; else upcoming" #result class="control-item" type="button" (click)="choose(command)">
+          <strong>{{ command.title }}</strong><span class="type-caption">{{ command.description }}</span>
+        </button>
+        <ng-template #upcoming>
+          <div class="control-item"><strong>{{ command.title }} · Upcoming</strong><span class="type-caption">{{ command.description }}</span></div>
+        </ng-template>
+      </li>
+    </ul>
+  </section>
+  <section *ngIf="!query.trim() && (recentCommands.length || recentTerms.length || recentDestinations.length)">
+    <div class="context-actions">
+      <h3 class="type-label">Recent activity</h3>
+      <button nxButton size="sm" variant="ghost" (click)="search.focus(); clearHistory.emit()">Clear history</button>
+    </div>
+    <ng-container *ngTemplateOutlet="recent; context: { label: 'Search topics', items: recentTerms }"></ng-container>
+    <ng-container *ngTemplateOutlet="recent; context: { label: 'Commands', items: recentCommands, execute: true }"></ng-container>
+    <ng-container *ngTemplateOutlet="recent; context: { label: 'Visited', items: recentDestinations, execute: true }"></ng-container>
+    <ng-template #recent let-label="label" let-items="items" let-execute="execute">
+      <div *ngIf="items.length" class="context-actions">
+        <span class="type-caption">{{ label }}</span>
+        <button *ngFor="let item of items" nxButton size="sm" variant="outline"
+          (click)="execute ? choose(item) : filter(item.title)">{{ item.title }}</button>
+      </div>
+    </ng-template>
+  </section>
+</div>

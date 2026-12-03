@@ -1,0 +1,22 @@
+<main>
+  <div class="intro">
+    <div class="container container--wide section-space stack">
+      <nx-heading [level]="1" title="Interactive components"
+        description="Explore how NexusUI handles rotating content, project detail, workflows, and motion."></nx-heading>
+      <nav class="context-actions" aria-label="Interaction sections">
+        <a [routerLink]="[]" fragment="carousels">Carousels</a>
+        <a [routerLink]="[]" fragment="details">Detail views</a>
+        <a [routerLink]="[]" fragment="workflow">Workflow</a>
+        <a [routerLink]="[]" fragment="motion">Motion and graphics</a>
+      </nav>
+    </div>
+  </div>
+
+  <app-carousels-demo></app-carousels-demo>
+  <hr class="section-divider">
+  <app-explorer-demo></app-explorer-demo>
+  <hr class="section-divider">
+  <app-wizard-demo></app-wizard-demo>
+  <hr class="section-divider">
+  <app-motion-demo></app-motion-demo>
+</main>

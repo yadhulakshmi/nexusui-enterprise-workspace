@@ -1,0 +1,46 @@
+<section *ngIf="showFinancials" class="stack" aria-labelledby="financials">
+  <h2 id="financials" class="type-section" tabindex="-1">Financial intelligence</h2>
+  <p>Amounts use fictional US dollars for the project and department scope. Task, member, and history-date filters leave project finances unchanged. Positive variance means budget remains. A negative variance indicates an overrun.</p>
+  <dl class="figures">
+    <div><dt>Allocated budget</dt><dd>{{ model.finance.budget | currency:'USD':'symbol':'1.2-2' }}</dd></div>
+    <div><dt>Actual cost</dt><dd>{{ model.finance.actual | currency:'USD':'symbol':'1.2-2' }}</dd></div>
+    <div><dt>Budget variance</dt><dd>{{ model.finance.variance | currency:'USD':'symbol':'1.2-2' }}</dd>
+      <dd>{{ model.finance.variance < 0 ? 'Unfavorable' : model.finance.variance > 0 ? 'Favorable' : 'Balanced' }}</dd></div>
+    <div><dt>Remaining budget</dt><dd>{{ model.finance.remaining | currency:'USD':'symbol':'1.2-2' }}</dd></div>
+    <div><dt>Projects over budget</dt><dd>{{ model.finance.overBudget }}</dd></div>
+  </dl>
+  <nx-card padding="compact">
+    <h3 class="type-card">Department budget versus actual cost</h3>
+    <p>Both bars use the same scale across departments. Exact values are shown alongside.</p>
+    <p *ngIf="!model.departments.length">No departments to compare.</p>
+    <ul class="finance">
+      <li *ngFor="let dept of model.departments">
+        <strong>{{ dept.name }}</strong>
+        <div>Budget {{ dept.budget | currency:'USD':'symbol':'1.2-2' }}</div>
+        <div class="track" aria-hidden="true"><span [style.inline-size.%]="percentage(dept.budget, model.finance.scale)"></span></div>
+        <div>Actual {{ dept.actual | currency:'USD':'symbol':'1.2-2' }}</div>
+        <div class="track actual" aria-hidden="true"><span [style.inline-size.%]="percentage(dept.actual, model.finance.scale)"></span></div>
+      </li>
+    </ul>
+  </nx-card>
+</section>
+
+<section class="stack" aria-labelledby="department-insights">
+  <h2 id="department-insights" class="type-section" tabindex="-1">Department insights</h2>
+  <p>Task totals follow the parent project’s department. Completion counts describe synthetic work across the department.</p>
+  <div class="table-scroll" tabindex="0" role="region" aria-label="Department activity table" *ngIf="model.departments.length; else noDepartments">
+    <table>
+      <caption class="sr-only">Department activity and project health</caption>
+      <thead><tr><th scope="col">Department</th><th scope="col">Active projects</th><th scope="col">Completed tasks</th>
+        <th scope="col">Completion</th><th scope="col">At-risk projects</th></tr></thead>
+      <tbody><tr *ngFor="let dept of model.departments"><th scope="row">{{ dept.name }}</th><td>{{ dept.active }}</td>
+        <td>{{ dept.done }} of {{ dept.total }}</td><td>{{ dept.completion }}%</td><td>{{ dept.atRisk }}</td></tr></tbody>
+    </table>
+  </div>
+  <ng-template #noDepartments><p>No department records.</p></ng-template>
+  <nx-card padding="compact">
+    <nx-enterprise-chart title="Department workload" description="Allocated hours and available capacity over the seven days starting on the snapshot date."
+      [data]="model.workload" [height]="340"></nx-enterprise-chart>
+    <p>Series: allocated hours and capacity hours.</p>
+  </nx-card>
+</section>

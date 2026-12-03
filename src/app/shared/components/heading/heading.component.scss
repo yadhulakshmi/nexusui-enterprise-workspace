@@ -1,0 +1,5 @@
+.heading, .title { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-2); }
+.heading { justify-content: space-between; gap: var(--space-3); }
+p { margin-block-start: var(--space-1); color: var(--text-secondary); max-inline-size: 60ch; }
+.context-actions:empty, .badge:empty { display: none; }
+[id] { scroll-margin-block-start: var(--preview-anchor-offset, 0px); }

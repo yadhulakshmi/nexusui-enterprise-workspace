@@ -1,0 +1,45 @@
+<article class="container container--wide page">
+  <header class="hero">
+    <div class="stack"><h1 class="type-display">Find a guide or try a demo</h1><p>Original NexusUI documentation for the portfolio demo and its fictional workflows.</p>
+      <label for="resource-search">Search the library</label>
+      <div class="search-field">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="m15 15 5 5"/></svg>
+        <input #search id="resource-search" type="search" [value]="query" (input)="filter(search.value, category, type, sort)">
+      </div>
+      <div class="context-actions" role="group" aria-label="Resource categories">
+        <button *ngFor="let item of categories" type="button" [attr.aria-pressed]="category === item"
+          (click)="filter(query, category === item ? '' : item, type, sort)">{{ item }}</button>
+      </div>
+    </div>
+    <img src="assets/public/guide-library.svg" width="500" height="280" alt="">
+  </header>
+  <section class="stack" aria-labelledby="guides">
+    <h2 id="guides" tabindex="-1" class="type-section">Featured guides</h2>
+    <nx-carousel label="Featured resources" presentation="showcase" [slides]="featured" [slideTemplate]="slide"></nx-carousel>
+    <ng-template #slide let-item>
+      <div class="panel featured"><img [src]="item.image" width="500" height="280" alt="" loading="lazy">
+        <div class="stack"><h3 class="type-card">{{ item.title }}</h3><p>{{ item.summary }}</p><a [routerLink]="['/resources', item.slug]">Read {{ item.title }}</a></div></div>
+    </ng-template>
+  </section>
+  <section class="stack" aria-labelledby="resource-library">
+    <h2 id="resource-library" tabindex="-1" class="type-section">Resource library</h2>
+    <div class="context-actions">
+      <label>Content type <select #kind (change)="filter(query, category, kind.value, sort)">
+        <option value="" [selected]="!type">All types</option><option *ngFor="let item of types" [selected]="item === type">{{ item }}</option>
+      </select></label>
+      <label>Sort <select #order (change)="filter(query, category, type, order.value)">
+        <option value="featured" [selected]="sort === 'featured'">Featured order</option><option value="title" [selected]="sort === 'title'">Title</option>
+      </select></label>
+      <button type="button" (click)="filter('', '', '', 'featured')">Clear filters</button>
+    </div>
+    <p role="status">{{ results.length }} {{ results.length === 1 ? 'resource' : 'resources' }} found</p>
+    <p *ngIf="!results.length">No resources match these filters.</p>
+    <div class="grid cards">
+      <article class="panel stack" *ngFor="let item of results">
+        <p class="type-caption">{{ item.category }} · {{ item.type }} · {{ item.minutes }} min</p>
+        <h3 class="type-card"><a [routerLink]="['/resources', item.slug]">{{ item.title }}</a></h3>
+        <p>{{ item.summary }}</p>
+      </article>
+    </div>
+  </section>
+</article>

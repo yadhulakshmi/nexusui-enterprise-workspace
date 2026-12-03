@@ -1,0 +1,19 @@
+.alert {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border-inline-start: .25rem solid var(--tone-fg);
+  border-radius: var(--radius-sm);
+  background: var(--tone-bg);
+  color: var(--tone-fg);
+}
+.mark {
+  flex: 0 0 1.4rem;
+  text-align: center;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  line-height: 1.3rem;
+  font-weight: var(--weight-bold);
+}
+.copy { flex: 1; min-inline-size: 0; overflow-wrap: anywhere; }

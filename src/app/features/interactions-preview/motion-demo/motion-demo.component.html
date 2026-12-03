@@ -1,0 +1,46 @@
+<section class="container container--wide section-space stack" aria-labelledby="motion">
+  <nx-heading headingId="motion" title="Motion and graphics"
+    description="Compare sample metrics, reveal supporting details, and explore the original diagrams."></nx-heading>
+
+  <div class="statistics stack">
+    <div class="context-actions">
+      <p class="type-label">Delivery statistics</p>
+      <button nxButton size="sm" variant="outline" (click)="laterPeriod = !laterPeriod">
+        {{ laterPeriod ? 'Show previous period' : 'Compare current period' }}
+      </button>
+    </div>
+    <dl class="responsive-grid">
+      <div><dt>Active projects</dt><dd class="type-stat"><nx-animated-number [value]="laterPeriod ? 32 : 24"></nx-animated-number></dd></div>
+      <div><dt>Completion rate</dt><dd class="type-stat"><nx-animated-number [value]="laterPeriod ? 92.3 : 84.6" [precision]="1" suffix="%"></nx-animated-number></dd></div>
+      <div><dt>Tasks per week</dt><dd class="type-stat"><nx-animated-number [value]="laterPeriod ? 156 : 128"></nx-animated-number></dd></div>
+    </dl>
+    <p class="type-caption" role="status">{{ laterPeriod ? 'Current sample period' : 'Previous sample period' }}</p>
+  </div>
+
+  <div class="responsive-grid disclosures">
+    <nx-expandable-card label="Read the pilot brief" nxReveal="fade">
+      <p>The pilot covers access, reporting, and an initial review with the rollout team.</p>
+      <button nxButton size="sm" variant="outline" (click)="detailAction = 'Pilot brief marked for review.'">Mark for review</button>
+    </nx-expandable-card>
+    <nx-expandable-card label="Review the delivery checklist" nxReveal="slide-up" [revealDelay]="75">
+      <p>Confirm a reviewer, capture the approval date, and flag open handoffs.</p>
+    </nx-expandable-card>
+    <nx-expandable-card label="See accessibility guidance" nxReveal="scale" [revealDelay]="150" [revealOnce]="false">
+      <p>Every disclosure and contextual action is available with touch or keyboard. Reduced-motion preferences turn off the reveal effect.</p>
+    </nx-expandable-card>
+  </div>
+  <p class="type-small result" role="status">{{ detailAction }}</p>
+
+  <div class="diagram">
+    <div class="stack">
+      <h3 class="type-card">Explore the SVG diagrams</h3>
+      <div class="context-actions" role="group" aria-label="Choose diagram">
+        <button *ngFor="let item of diagrams; let index = index" nxButton size="sm"
+          [variant]="selected === index ? 'primary' : 'outline'" [attr.aria-pressed]="selected === index"
+          (click)="selected = index">{{ item.label }}</button>
+      </div>
+      <p>{{ diagram.detail }}</p>
+    </div>
+    <img [src]="'assets/interactions/' + diagram.id + '.svg'" [alt]="diagram.alt" width="480" height="300" loading="lazy">
+  </div>
+</section>

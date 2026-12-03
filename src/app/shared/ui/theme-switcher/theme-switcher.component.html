@@ -1,0 +1,10 @@
+<label>
+  <span>Theme</span>
+  <span class="control">
+    <select [value]="preference()" (change)="selectTheme($event)">
+      <option value="system">System</option>
+      <option value="light">Light</option>
+      <option value="dark">Dark</option>
+    </select>
+  </span>
+</label>

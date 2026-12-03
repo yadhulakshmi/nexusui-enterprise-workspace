@@ -1,0 +1,17 @@
+<mat-stepper #workflow role="region" [attr.aria-label]="label" [linear]="linear" [selectedIndex]="initialIndex"
+  [orientation]="orientation === 'responsive' ? ((horizontal | async) ? 'horizontal' : 'vertical') : orientation"
+  [animationDuration]="(reduced | async) ? '0ms' : '220ms'" [disableRipple]="(reduced | async) === true"
+  (selectionChange)="selectionChange.emit($event)">
+  <mat-step #panel *ngFor="let step of steps; let index = index; let first = first; let last = last; trackBy: trackStep"
+    [label]="step.label" [stepControl]="step.control!" [optional]="step.optional ?? false"
+    [completed]="step.completed ?? (panel.interacted && (step.control?.valid ?? true))">
+    <div class="stack content" [attr.inert]="workflow.selectedIndex === index ? null : ''">
+      <ng-container *ngTemplateOutlet="step.template"></ng-container>
+      <div *ngIf="showNavigation && (!first || !last)" class="context-actions">
+        <button *ngIf="!first" nxButton variant="outline" size="sm" (click)="workflow.previous()">Back</button>
+        <button *ngIf="!last" nxButton size="sm" [disabled]="nextDisabled(step, (step.control?.statusChanges | async))"
+          (click)="workflow.next()">Next step</button>
+      </div>
+    </div>
+  </mat-step>
+</mat-stepper>

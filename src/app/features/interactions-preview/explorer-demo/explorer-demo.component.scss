@@ -1,0 +1,6 @@
+.detail-grid { --grid-min: 22rem; }
+article { align-content: start; }
+.timeline-band { padding: var(--space-4); border-radius: var(--radius-md); background: var(--primary-tint); }
+ul { margin: 0; padding-inline-start: var(--space-5); }
+.result { color: var(--text-secondary); }
+.result:empty { position: absolute; }

@@ -1,0 +1,23 @@
+// Only decoration enters. Headings, focus targets and controls render immediately.
+@mixin artwork-entry($selector: '.hero img') {
+  @media (prefers-reduced-motion:no-preference) {
+    #{$selector} { animation:public-art-enter var(--duration-normal) var(--ease-standard); }
+  }
+  @keyframes public-art-enter {
+    from { opacity:.78; transform:translateY(.35rem); }
+  }
+}
+
+@mixin primary-link {
+  display:inline-flex;
+  align-items:center;
+  min-block-size:2.75rem;
+  padding:var(--space-2) var(--space-3);
+  border-radius:var(--radius-sm);
+  color:var(--on-primary);
+  background:var(--primary);
+  font-weight:var(--weight-semibold);
+  text-decoration:none;
+
+  &:hover { background:var(--primary-hover); }
+}

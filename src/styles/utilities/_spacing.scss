@@ -1,0 +1,8 @@
+.section-space {
+  padding-block: clamp(var(--space-6), 5vw, var(--space-10));
+}
+
+.stack {
+  display: grid;
+  gap: var(--stack-gap, var(--space-4));
+}

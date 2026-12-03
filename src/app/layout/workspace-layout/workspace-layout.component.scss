@@ -1,0 +1,8 @@
+:host { display:block; min-block-size:100vh; }
+app-workspace-header { display:block; position:sticky; inset-block-start:0; z-index:var(--layer-sticky); }
+.content { min-inline-size:0; }
+.trail,footer { padding-block:var(--space-3); }
+footer { border-block-start:1px solid var(--border); }
+.skip { position:fixed; inset:var(--space-2) auto auto var(--space-2); z-index:calc(var(--layer-sticky) + 1); padding:var(--space-2); background:var(--surface); color:var(--text); transform:translateY(-200%); }
+.skip:focus { transform:none; }
+@media (max-width:47.99rem) { app-workspace-header { position:relative; } }

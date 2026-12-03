@@ -1,0 +1,65 @@
+<article class="container container--wide page">
+  <header class="hero">
+    <div class="hero-copy stack">
+      <p class="type-label">NexusUI Solutions</p>
+      <h1 class="type-display">Coordinate delivery across teams</h1>
+      <p class="type-body">See where planning, engineering, quality, and operations meet in an illustrative release.</p>
+      <div class="context-actions"><a class="primary" [routerLink]="pages.solutions.route" fragment="solution-explorer">Explore team workflows</a>
+        <a [routerLink]="pages['how-it-works'].route">See how it works</a></div>
+    </div>
+    <img src="assets/public/solution-relay.svg" width="700" height="400" alt="">
+  </header>
+
+  <section class="stack" aria-labelledby="solution-explorer">
+    <h2 id="solution-explorer" tabindex="-1" class="type-section">Find your team’s starting point</h2>
+    <div class="context-actions choices" role="group" aria-label="Team solution">
+      <button *ngFor="let role of roles" type="button" [attr.aria-pressed]="role === selected" (click)="selected = role">{{ role.link.label }}</button>
+    </div>
+    <div class="preview" aria-live="polite">
+      <div class="stack"><h3 class="type-card">{{ selected.link.label }}</h3>
+        <p>{{ selected.challenge }}</p><p>{{ selected.approach }}</p>
+        <ul><li *ngFor="let activity of selected.activities">{{ activity }}</li></ul>
+        <a [routerLink]="selected.target.route" [fragment]="selected.target.fragment">{{ selected.target.label }}</a>
+      </div>
+      <img [src]="selected.image" width="480" height="300" alt="" loading="lazy">
+    </div>
+  </section>
+
+  <section *ngFor="let role of roles; let first = first; let odd = odd" class="preview role" [class.alternate]="odd" nxReveal="fade">
+    <div class="stack">
+      <h2 class="type-section" [id]="role.link.fragment!" tabindex="-1">{{ role.link.label }}</h2>
+      <p>{{ role.approach }}</p><p>{{ role.details }}</p>
+      <a [routerLink]="role.target.route" [fragment]="role.target.fragment">{{ role.target.label }}</a>
+    </div>
+    <ng-container *ngIf="first; else illustration">
+      <div class="stack" aria-label="Fictional release portfolio">
+        <article *ngFor="let project of sampleProjects" class="project stack">
+          <h3 class="type-card">{{ project.title }}</h3><p>{{ project.milestone }} · Sample project</p>
+          <nx-badge [value]="project.health"></nx-badge>
+          <nx-progress [label]="project.title + ' sample progress'" [value]="project.progress" [showLabel]="true"></nx-progress>
+        </article>
+      </div>
+    </ng-container>
+    <ng-template #illustration>
+      <ng-container [ngSwitch]="role.link.id">
+        <div *ngSwitchCase="'solutions-operations'" class="project stack">
+          <h3 class="type-card">Illustrative capacity check</h3>
+          <nx-progress label="Operations sample workload" [value]="88" [showLabel]="true"></nx-progress>
+          <p>Operations · 88% allocated before the pilot</p>
+          <nx-progress label="Support sample workload" [value]="63" [showLabel]="true"></nx-progress>
+          <p>Support · 63% allocated during readiness review</p>
+        </div>
+        <ol *ngSwitchCase="'solutions-engineering'" class="project stack">
+          <li *ngFor="let activity of role.activities">{{ activity }}</li>
+        </ol>
+        <ol *ngSwitchCase="'solutions-design-quality'" class="project stack">
+          <li *ngFor="let activity of role.activities">{{ activity }}</li>
+        </ol>
+        <img *ngSwitchDefault [src]="role.image" width="480" height="300" alt="" loading="lazy">
+      </ng-container>
+    </ng-template>
+  </section>
+
+  <nx-solution-scenarios></nx-solution-scenarios>
+  <nx-product-page-end [questions]="questions" [next]="pages.features"></nx-product-page-end>
+</article>

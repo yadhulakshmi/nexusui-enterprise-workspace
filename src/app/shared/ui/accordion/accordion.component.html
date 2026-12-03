@@ -1,0 +1,5 @@
+<div *ngIf="multiple && bulkActions" class="context-actions">
+  <button nxButton size="sm" variant="outline" (click)="setAll(true)">Expand all</button>
+  <button nxButton size="sm" variant="ghost" (click)="setAll(false)">Collapse all</button>
+</div>
+<ng-content></ng-content>

@@ -1,0 +1,44 @@
+<section class="stack" aria-labelledby="operations-calendar">
+  <h2 id="operations-calendar" class="type-section" tabindex="-1">Deadline calendar</h2>
+  <p>Open task and milestone dates and active project targets. The date grid starts on Sunday and uses UTC.</p>
+  <div class="calendar-layout">
+    <div class="panel stack">
+      <div class="context-actions month-tools">
+        <button type="button" (click)="navigate(-1)" aria-label="Previous month">‹</button>
+        <a routerLink="/workspace/calendar" [queryParams]="{date:selected}">Open workspace calendar</a>
+      <h3 class="type-card" aria-live="polite">{{ (month ? month + 'T00:00:00Z' : null) | date:'MMMM y':'UTC' }}</h3>
+        <button type="button" (click)="navigate(1)" aria-label="Next month">›</button>
+        <button type="button" (click)="today()">Snapshot month</button>
+      </div>
+      <label>Event category <select #category (change)="filter(category.value)">
+        <option value="">All events</option><option *ngFor="let value of kinds">{{ value }}</option>
+      </select></label>
+      <table>
+        <caption class="sr-only">{{ (month ? month + 'T00:00:00Z' : null) | date:'MMMM y':'UTC' }} deadline calendar</caption>
+        <thead><tr><th scope="col" *ngFor="let weekday of weekdays">{{ weekday }}</th></tr></thead>
+        <tbody><tr *ngFor="let week of weeks; trackBy: trackWeek">
+          <td *ngFor="let cell of week; trackBy: trackDay"><button type="button" class="day" [class.adjacent]="cell.adjacent"
+            [attr.aria-label]="((cell.date + 'T00:00:00Z') | date:'fullDate':'UTC') + ', ' + (cell.summary || 'no events')"
+            [attr.aria-current]="cell.date === model.asOf ? 'date' : null" [attr.aria-pressed]="cell.date === selected"
+            (click)="pick(cell.date, false)">
+            <span>{{ cell.day }}</span><small *ngIf="cell.events.length">{{ cell.events.length }}</small>
+          </button></td>
+        </tr></tbody>
+      </table>
+      <p class="type-caption">Badges show event counts. The outlined date marks the snapshot day.</p>
+      <div class="context-actions" aria-label="Calendar event categories" role="group">
+        <span class="tag" *ngFor="let value of kinds" [attr.data-kind]="value">{{ value }}</span>
+      </div>
+    </div>
+    <div class="panel stack">
+      <label>Choose a date <input #datePicker type="date" [value]="selected" (change)="pick(datePicker.value)"></label>
+      <a routerLink="/workspace/calendar" [queryParams]="{date:selected}">Open workspace calendar</a>
+      <h3 class="type-card" aria-live="polite">{{ (selected ? selected + 'T00:00:00Z' : null) | date:'fullDate':'UTC' }} · {{ events.length }} events</h3>
+      <p *ngIf="!events.length">No events match this date and category.</p>
+      <ul class="events"><li *ngFor="let event of events">
+        <span class="tag" [attr.data-kind]="event.kind">{{ event.kind }}</span> <strong *ngIf="event.kind !== 'Task'">{{ event.title }}</strong><a *ngIf="event.kind === 'Task'" [routerLink]="['/workspace/tasks',event.id.slice(5)]">{{ event.title }}</a>
+        <p class="type-caption">{{ event.project }} · {{ event.priority | titlecase }} priority · {{ event.status | titlecase }}</p>
+      </li></ul>
+    </div>
+  </div>
+</section>

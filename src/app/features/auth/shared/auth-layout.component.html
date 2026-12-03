@@ -1,0 +1,22 @@
+<header class="container container--wide auth-header">
+  <a class="brand" routerLink="/" aria-label="NexusUI home">
+    <img class="brand__light" src="assets/brand/nexusui-logo.svg" alt="" width="172" height="40">
+    <img class="brand__dark" src="assets/brand/nexusui-logo-dark.svg" alt="" width="172" height="40">
+  </a>
+  <div class="context-actions"><a routerLink="/">Back to website</a><app-theme-switcher></app-theme-switcher></div>
+</header>
+<main class="container auth-layout">
+  <aside class="story" *ngIf="mode | async as scene" [attr.data-scene]="scene">
+    <div class="story-copy">
+      <p class="type-label">{{ scenes[scene].label }}</p>
+      <p class="type-section">{{ scenes[scene].title }}</p>
+      <p>{{ scenes[scene].detail }}</p>
+    </div>
+    <div class="art" aria-hidden="true">
+      <img src="assets/auth/access-network.svg" alt="" width="560" height="350">
+      <span class="chip chip-project">{{ scenes[scene].chips[0] }}</span>
+      <span class="chip chip-team">{{ scenes[scene].chips[1] }}</span>
+    </div>
+  </aside>
+  <div class="form-panel fade-in"><router-outlet></router-outlet></div>
+</main>

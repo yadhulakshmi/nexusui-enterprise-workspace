@@ -1,0 +1,24 @@
+<article class="container container--wide page stack">
+  <header class="panel hero stack"><h1 class="type-page">{{ article()?.title || 'Workspace help' }}</h1><p>Find instructions for the current NexusUI demo.</p>
+    <a *ngIf="slug()" routerLink="/workspace/help">All help articles</a></header>
+  <ng-container *ngIf="slug();else library">
+    <section class="panel stack" *ngIf="article() as item;else missing"><p>{{ item.category }}</p>
+      <ol><li *ngFor="let step of item.steps">{{ step }}</li></ol><a [routerLink]="item.route">Open related module</a></section>
+  </ng-container>
+  <ng-template #missing><p>Help article unavailable.</p></ng-template>
+  <ng-template #library>
+    <section class="panel stack"><h2 class="type-section">Find an article</h2><div class="grid">
+        <label>Search help <input #q type="search" (input)="query.set(q.value)"></label>
+        <label>Category <select #c (change)="category.set(c.value)"><option value="">All categories</option><option *ngFor="let item of categories()">{{ item }}</option></select></label></div>
+      <p role="status">{{ rows().length }} matching articles</p><p *ngIf="!rows().length">Try another search or category.</p>
+      <div class="grid"><a *ngFor="let item of rows()" class="panel" [routerLink]="['/workspace/help',item.id]">{{ item.title }} · {{ item.category }}</a></div></section>
+    <details class="panel"><summary>Getting-started checklist</summary><ol><li>Open the <a routerLink="/workspace/overview">workspace overview</a>.</li>
+      <li>Find an existing <a routerLink="/workspace/projects">project</a>.</li><li>Review its assignments or open <a routerLink="/workspace/my-tasks">My Tasks</a> and choose a fictional member.</li></ol></details>
+    <section class="panel stack"><h2 class="type-section">Simulate a support request</h2><p>Use fictional details. This form records a local simulation only.</p>
+      <form class="stack" (submit)="$event.preventDefault();submit(subject,supportCategory,body)">
+        <label>Subject <input #subject maxlength="100" required></label><label>Category <select #supportCategory required><option value="">Choose category</option>
+          <option *ngFor="let item of categories()">{{item}}</option></select></label>
+        <label>Description <textarea #body maxlength="1000" rows="4" required></textarea></label><div><button>Record local request</button></div></form>
+      <p role="status">{{ feedback() }}</p></section>
+  </ng-template>
+</article>

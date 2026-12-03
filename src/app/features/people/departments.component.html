@@ -1,0 +1,45 @@
+<article class="container container--wide page stack">
+  <p *ngIf="error()" role="alert">{{ error() }}</p><p *ngIf="note()" role="status">{{ note() }}</p>
+  <ng-container *ngIf="id(); else portfolio">
+    <a routerLink="/workspace/departments">Department portfolio</a>
+    <ng-container *ngIf="department() as item; else missing">
+      <header class="panel hero stack"><h1 class="type-page">{{ item.name }}</h1><p>{{ item.description }}</p>
+        <p>{{ item.archived ? 'Archived' : 'Current' }} · Lead {{ memberName(item.leadId) }}</p>
+        <p *ngIf="item.parentId">Parent · <a [routerLink]="['/workspace/departments',item.parentId]">{{ departmentName(item.parentId) }}</a></p>
+        <div class="context-actions" *ngIf="access.admin()"><button (click)="open(item)">Edit department</button>
+          <button (click)="change(item,false)">{{ item.archived ? 'Restore' : 'Archive' }}</button><button *ngIf="item.archived" (click)="change(item,true)">Delete department</button></div></header>
+      <div class="grid">
+        <section class="panel stack"><h2 class="type-section">Members · {{ members().length }}</h2><p *ngIf="!members().length">No members assigned.</p>
+          <a *ngFor="let row of members()" [routerLink]="['/workspace/team',row.id]">{{ row.name }} {{ row.active ? '' : '· Inactive' }}</a></section>
+        <section class="panel stack"><h2 class="type-section">Projects · {{ projects().length }}</h2><p *ngIf="!projects().length">No projects assigned.</p>
+          <a *ngFor="let row of projects()" [routerLink]="['/workspace/projects',row.id]">{{ row.name }}</a></section></div>
+      <section *ngIf="access.admin()" class="panel stack"><h2>Department history</h2><p *ngIf="!history().length">No changes recorded.</p>
+        <p *ngFor="let event of history()">{{ event.message }} · {{ event.actor }} · {{ event.timestamp | date:'medium':'UTC' }} UTC</p></section>
+    </ng-container>
+  </ng-container>
+  <ng-template #missing><h1>Department not found</h1></ng-template>
+  <ng-template #portfolio>
+    <header class="panel hero stack"><h1 class="type-page">Departments</h1><p>Explore department leadership, reporting structure and linked work.</p>
+      <div class="context-actions"><a routerLink="/workspace/team">Team directory</a><button *ngIf="access.admin()" (click)="open()">Create department</button></div></header>
+    <div class="context-actions"><label>Search departments <input #q type="search" (input)="query.set(q.value)"></label>
+      <button [attr.aria-pressed]="archived()" (click)="archived.set(!archived())">Archived departments</button></div>
+    <p role="status">{{ rows().length }} departments</p><div class="grid"><article *ngFor="let item of rows()" class="panel stack">
+      <h2 class="type-card"><a [routerLink]="['/workspace/departments',item.id]">{{ item.name }}</a></h2>
+      <p>{{ item.description }}</p><p>Lead · {{ memberName(item.leadId) }}</p></article></div>
+    <section class="panel stack"><h2 class="type-section">Organizational structure</h2><p *ngIf="!organization().length">No current departments.</p>
+      <ol><li *ngFor="let node of organization()" [style.margin-inline-start.rem]="node.level > 4 ? 4 : node.level">
+        <a [routerLink]="['/workspace/departments',node.item.id]">{{ node.item.name }}</a>
+        <span *ngIf="node.item.parentId"> · Reports to {{ departmentName(node.item.parentId) }}</span></li></ol></section>
+  </ng-template>
+  <section *ngIf="editing()!==null && access.admin()" class="panel stack">
+    <h2>{{ editing() ? 'Edit department' : 'New department' }}</h2>
+    <form [formGroup]="form" class="stack" (ngSubmit)="save()">
+      <div class="grid"><label>Name <input formControlName="name" maxlength="100" required></label><label>Short label <input formControlName="label" maxlength="50" required></label>
+        <label>Lead <select formControlName="leadId"><option value="">Unassigned</option><ng-container *ngFor="let item of members()">
+          <option *ngIf="item.active" [value]="item.id">{{ item.name }}</option></ng-container></select></label>
+        <label>Parent department <select formControlName="parentId"><option value="">None</option><ng-container *ngFor="let item of departments()">
+          <option *ngIf="item.id!==editing() && !item.archived" [value]="item.id">{{ item.name }}</option></ng-container></select></label></div>
+      <label>Description <textarea formControlName="description" maxlength="1000" rows="3" required></textarea></label>
+      <div class="context-actions"><button>Save department</button><button type="button" (click)="editing.set(null)">Cancel</button></div>
+    </form></section>
+</article>

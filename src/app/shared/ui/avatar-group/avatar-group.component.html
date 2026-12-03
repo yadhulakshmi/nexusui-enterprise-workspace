@@ -1,0 +1,4 @@
+<div *ngIf="people.length" class="group" role="img" [attr.aria-label]="'Participants: ' + description">
+  <nx-avatar *ngFor="let person of people | slice:0:visibleCount" [person]="person" [size]="size" [decorative]="true"></nx-avatar>
+  <span *ngIf="people.length > visibleCount" class="more" aria-hidden="true">+{{ people.length - visibleCount }}</span>
+</div>

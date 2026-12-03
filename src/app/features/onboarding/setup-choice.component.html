@@ -1,0 +1,21 @@
+<fieldset>
+  <legend class="type-label">{{ group }}</legend>
+  <div class="responsive-grid">
+    <article *ngFor="let option of options" [class.selected]="control.value === option.label">
+      <label>
+        <input type="radio" [attr.name]="group" [name]="group" [attr.value]="option.label" [value]="option.label" [formControl]="control">
+        <span class="icon" aria-hidden="true">{{ option.icon }}</span>
+        <strong>{{ option.label }}</strong>
+        <span class="type-small">{{ option.description }}</span>
+      </label>
+      <button *ngIf="option.stages" nxButton size="sm" variant="ghost"
+        [attr.aria-expanded]="preview === option" [attr.aria-controls]="preview === option ? 'template-preview' : null"
+        (click)="preview = preview === option ? undefined : option">Preview {{ option.label }}</button>
+    </article>
+  </div>
+  <aside *ngIf="preview as option" id="template-preview" class="stack" aria-label="Template preview">
+    <h3 class="type-card">{{ option.label }} preview</h3>
+    <p><strong>Stages</strong> {{ option.stages }}</p>
+    <p><strong>Task categories</strong> {{ option.categories }}</p>
+  </aside>
+</fieldset>

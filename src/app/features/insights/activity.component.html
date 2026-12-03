@@ -1,0 +1,22 @@
+<article class="container container--wide page stack">
+  <header class="panel hero stack"><h1 class="type-page">Activity center</h1><p>Follow committed project, task and workspace changes.</p><a routerLink="/workspace/settings">Notification preferences</a></header>
+  <section class="panel stack"><h2 class="type-section">Notifications</h2>
+    <div class="context-actions"><button (click)="read()">Mark all as read</button><button [attr.aria-pressed]="unreadOnly()" (click)="unreadOnly.set(!unreadOnly())">Unread only</button></div>
+    <p *ngIf="!notices().length">No notifications match.</p>
+    <details *ngFor="let item of notices()"><summary>{{ item.title }} · {{ item.read ? 'Read' : 'Unread' }} · {{ item.category }}</summary>
+      <p>{{ item.description }}</p><button *ngIf="!item.read" (click)="read(item.id)">Mark as read</button>
+      <a *ngIf="item.commandId==='nav-timesheet-approvals'" routerLink="/workspace/timesheets/approvals">Review timesheets</a>
+      <a *ngIf="item.commandId==='configuration'" routerLink="/workspace/settings">View configuration</a></details></section>
+  <section class="panel stack"><h2 class="type-section">Enterprise history</h2>
+    <div class="grid"><label>Category <select #k (change)="kind.set(k.value);page.set(0)"><option value="">All</option><option *ngFor="let item of kinds()">{{item}}</option></select></label>
+      <label>Project <select #p (change)="project.set(p.value);page.set(0)"><option value="">All</option><option *ngFor="let item of data()?.projects" [value]="item.id" [selected]="project()===item.id">{{ item.name }}</option></select></label>
+      <label>Actor <input #a type="search" (input)="actor.set(a.value);page.set(0)"></label>
+      <label>From UTC <input #f type="date" (change)="from.set(f.value);page.set(0)"></label><label>Through UTC <input #t type="date" (change)="to.set(t.value);page.set(0)"></label></div>
+    <p *ngIf="from() && to() && from()>to()" role="alert">Choose an end date on or after the start date.</p>
+    <p role="status">{{ rows().length }} matching events</p><p *ngIf="!rows().length">No matching events.</p>
+    <details *ngFor="let event of rows() | slice:paging().start:paging().end"><summary>{{ event.label }} · {{ event.kind }}</summary>
+      <p>{{event.actor}} · {{event.at | date:'medium':'UTC'}} UTC</p><a *ngIf="event.route" [routerLink]="event.route">Open related record</a></details>
+    <nav class="context-actions" aria-label="Activity pages"><button [disabled]="paging().index===0" (click)="page.set(paging().index-1)">Previous</button>
+      <button [disabled]="!paging().hasNext" (click)="page.set(paging().index+1)">Next</button></nav>
+  </section>
+</article>

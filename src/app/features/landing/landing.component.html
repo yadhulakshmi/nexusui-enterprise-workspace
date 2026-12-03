@@ -1,0 +1,10 @@
+<div #networkTrack class="experience">
+  <app-enterprise-network [track]="networkTrack" [paused]="networkPaused"></app-enterprise-network>
+  <div class="content">
+    <app-landing-hero [networkPaused]="networkPaused" (networkPausedChange)="networkPaused = $event"></app-landing-hero>
+    <app-landing-platform></app-landing-platform>
+    <app-landing-demo></app-landing-demo>
+    <app-landing-solutions></app-landing-solutions>
+    <app-landing-resources></app-landing-resources>
+  </div>
+</div>

@@ -1,0 +1,33 @@
+<article class="container container--wide page">
+  <header class="hero">
+    <div class="stack">
+      <p class="type-label">NexusUI Platform</p>
+      <h1 class="type-display">A connected workspace for delivery</h1>
+      <p class="type-body">Follow projects, tasks, people, and delivery signals through one workspace experience.</p>
+      <div class="context-actions"><a class="primary" [routerLink]="pages.features.route">Explore features</a>
+        <a [routerLink]="pages['how-it-works'].route">See how it works</a></div>
+    </div>
+    <img src="assets/public/platform-orbit.svg" width="640" height="460" alt="">
+  </header>
+
+  <nx-workspace-ecosystem></nx-workspace-ecosystem>
+  <nx-platform-delivery></nx-platform-delivery>
+
+  <section class="stack" aria-labelledby="product-experience" nxReveal="fade">
+    <h2 id="product-experience" class="type-section" tabindex="-1">Explore the product experience</h2>
+    <p>Switch perspectives to see what’s available today and what the sample interfaces illustrate.</p>
+    <nx-tabs label="Platform product experience" [selectedIndex]="selected" (selectionChange)="selected = $event"
+      [tabs]="[
+        { id:'workspace', label:'Workspace', template:preview }, { id:'projects', label:'Projects', template:preview },
+        { id:'tasks', label:'Tasks', template:preview }, { id:'teams', label:'Teams', template:preview },
+        { id:'analytics', label:'Analytics', template:preview }
+      ]"></nx-tabs>
+    <ng-template #preview>
+      <div class="experience" *ngIf="experiences[selected] as item">
+        <div class="stack"><p class="type-label">{{ item.status }}</p><h3 class="type-card">{{ item.title }}</h3><p>{{ item.detail }}</p></div>
+        <img [src]="item.image" width="400" height="250" alt="" loading="lazy">
+      </div>
+    </ng-template>
+  </section>
+  <nx-product-page-end [questions]="questions" [next]="pages.features"></nx-product-page-end>
+</article>

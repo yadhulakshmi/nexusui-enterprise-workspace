@@ -1,0 +1,70 @@
+<article class="container container--wide page stack">
+  <p *ngIf="error()" role="alert">{{ error() }}</p>
+  <ng-container *ngIf="editing; else browsing">
+    <h1 class="type-page">{{ id() ? 'Edit member' : 'Create member' }}</h1><a routerLink="/workspace/team">Team directory</a>
+    <p *ngIf="id() && !member()">Member not found.</p>
+    <form *ngIf="!id() || member()" class="panel stack" [formGroup]="form" (ngSubmit)="save()">
+      <div class="grid"><label>Name <input formControlName="name" maxlength="100" required></label>
+        <label>Fictional email <input type="email" formControlName="email" placeholder="member@example.com" required></label>
+        <label>Position <input formControlName="jobTitle" required maxlength="100"></label>
+        <label>Department <select formControlName="departmentId" required><option value="">Choose department</option>
+          <ng-container *ngFor="let item of departments()"><option *ngIf="!item.archived" [value]="item.id">{{ item.name }}</option></ng-container></select></label>
+        <label>Availability <select formControlName="availability"><option value="available">Available</option><option value="limited">Limited</option></select></label>
+        <label>Nominal weekly hours <input type="number" formControlName="weeklyCapacity" min="0" max="168" required></label></div>
+      <label>Skills, separated by commas <input formControlName="skills" maxlength="820"></label>
+      <label>Profile <textarea formControlName="profile" rows="4" maxlength="1000"></textarea></label><div><button>Save member</button></div>
+    </form>
+  </ng-container>
+  <ng-template #browsing>
+    <ng-container *ngIf="id(); else directory">
+      <a routerLink="/workspace/team">Team directory</a>
+      <ng-container *ngIf="member() as item; else missing">
+        <header class="panel hero stack"><nx-avatar [person]="item" [decorative]="true"></nx-avatar><h1 class="type-page">{{ item.name }}</h1>
+          <p>{{ item.jobTitle }} · {{ item.active ? 'Active' : 'Inactive' }} · {{ item.availability | titlecase }}</p>
+          <p>{{ snapshot().projects.length }} project assignments · {{ snapshot().tasks.length }} assigned tasks</p>
+          <a [routerLink]="['/workspace/departments',item.departmentId]">{{ dept(item.departmentId) }}</a><p>{{ item.email }}</p>
+          <p *ngIf="item.profile">{{ item.profile }}</p><p *ngIf="item.skills?.length">Skills · {{ item.skills?.join(', ') }}</p>
+          <p *ngIf="access.planner()">Nominal capacity · {{ item.weeklyCapacity }} hours per UTC week</p>
+          <div class="context-actions" *ngIf="access.admin()"><a [routerLink]="['/workspace/team', item.id, 'edit']">Edit member</a>
+            <button (click)="change(item,false)">{{ item.active ? 'Deactivate' : 'Activate' }}</button>
+            <button *ngIf="!item.active && snapshot().canDelete" (click)="change(item,true)">Delete member</button></div></header>
+        <section class="panel stack"><h2 class="type-section">Project assignments</h2><p *ngIf="!snapshot().projects.length">No projects.</p>
+          <a *ngFor="let row of snapshot().projects" [routerLink]="['/workspace/projects',row.id]">{{ row.name }} {{ row.archived ? '· Archived' : '' }}</a></section>
+        <section class="panel stack"><h2 class="type-section">Task assignments</h2><p *ngIf="!snapshot().tasks.length">No assigned tasks.</p>
+          <a *ngFor="let row of snapshot().tasks" [routerLink]="['/workspace/tasks',row.id]">{{ row.title }} · {{ row.status | titlecase }}</a></section>
+        <section *ngIf="access.admin()" class="panel stack"><h2>Member activity</h2><p *ngIf="!snapshot().history.length">No changes recorded.</p>
+          <p *ngFor="let event of snapshot().history">{{ event.message }} · {{ event.actor }} · {{ event.timestamp | date:'medium':'UTC' }} UTC</p></section>
+      </ng-container>
+    </ng-container>
+  </ng-template>
+  <ng-template #missing><h1>Member not found</h1></ng-template>
+  <ng-template #directory>
+    <header class="panel hero directory-hero"><div class="stack"><h1 class="type-page">Team directory</h1><p>Find fictional workspace members by role, department and skill.</p>
+      <div class="context-actions"><a *ngIf="access.admin()" routerLink="/workspace/team/new">Add member</a><a routerLink="/workspace/departments">Departments</a></div></div>
+      <img src="assets/workspace/team-structure.svg" width="360" height="180" alt=""></header>
+    <div class="context-actions" aria-label="Directory totals"><span>{{ totals().active }} active members</span><span>{{ totals().inactive }} inactive members</span><span>{{ totals().departments }} represented departments</span></div>
+    <div class="grid panel">
+      <label>Search <input #q type="search" [value]="query()" (input)="query.set(q.value);page.set(0)"></label>
+      <label>Department <select #d (change)="department.set(d.value);page.set(0)"><option value="" [selected]="!department()">All departments</option><option *ngFor="let row of departments()" [value]="row.id" [selected]="department()===row.id">{{ row.name }}</option></select></label>
+      <label>Project <select #p (change)="project.set(p.value);page.set(0)"><option value="" [selected]="!project()">All projects</option>
+        <option *ngFor="let row of projects()" [value]="row.id" [selected]="project()===row.id">{{ row.name }}</option></select></label>
+      <label>Position <input #t [value]="title()" (input)="title.set(t.value);page.set(0)"></label><label>Skill <input #k [value]="skill()" (input)="skill.set(k.value);page.set(0)"></label>
+      <label>Availability <select #a [value]="availability()" (change)="availability.set(a.value);page.set(0)"><option value="">All</option><option value="available">Available</option><option value="limited">Limited</option></select></label>
+      <label>State <select #s [value]="state()" (change)="state.set(s.value);page.set(0)"><option value="active">Active</option><option value="inactive">Inactive</option><option value="all">All</option></select></label>
+      <label>Sort <select #order (change)="sort.set(order.value);page.set(0)"><option value="name">Name</option><option value="title">Position</option></select></label></div>
+    <div class="context-actions"><button #resetButton type="button" (click)="reset()">Reset filters</button>
+      <button *ngFor="let chip of chips()" type="button" (click)="resetButton.focus();chip.control.set(chip.defaultValue);page.set(0)">{{ chip.label }} ×</button></div>
+    <div class="context-actions"><button [attr.aria-pressed]="view()==='grid'" (click)="view.set('grid')">Grid</button>
+      <button [attr.aria-pressed]="view()==='table'" (click)="view.set('table')">Table</button></div>
+    <p role="status">{{ rows().length }} matching members</p><p *ngIf="!rows().length">No members match the filters.</p>
+    <div *ngIf="view()==='grid'" class="grid"><article *ngFor="let item of visible()" class="panel stack"><nx-avatar [person]="item" [decorative]="true"></nx-avatar>
+      <h2 class="type-card"><a [routerLink]="['/workspace/team',item.id]">{{ item.name }}</a></h2><p>{{ item.jobTitle }} · {{ dept(item.departmentId) }}</p>
+      <p>{{ item.active ? 'Active' : 'Inactive' }} · {{ item.availability | titlecase }}</p><p *ngIf="item.skills?.length">{{ item.skills?.join(', ') }}</p></article></div>
+    <div *ngIf="view()==='table'" class="scroll panel" tabindex="0" role="region" aria-label="Members table">
+      <table><thead><tr><th scope="col">Member</th><th scope="col">Position</th><th scope="col">Department</th><th scope="col">Availability</th><th scope="col">State</th></tr></thead>
+        <tbody><tr *ngFor="let item of visible()"><th scope="row"><a [routerLink]="['/workspace/team',item.id]">{{ item.name }}</a></th>
+          <td>{{ item.jobTitle }}</td><td>{{ dept(item.departmentId) }}</td><td>{{ item.availability | titlecase }}</td><td>{{ item.active ? 'Active' : 'Inactive' }}</td></tr></tbody></table></div>
+    <nav class="context-actions" aria-label="Directory pages"><button [disabled]="index()===0" (click)="page.set(index()-1)">Previous</button>
+      <span>Page {{index()+1}}</span><button [disabled]="(index()+1)*12>=rows().length" (click)="page.set(index()+1)">Next</button></nav>
+  </ng-template>
+</article>

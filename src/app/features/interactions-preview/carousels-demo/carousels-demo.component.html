@@ -1,0 +1,49 @@
+<section class="container container--wide section-space stack" aria-labelledby="carousels">
+  <nx-heading headingId="carousels" title="Carousels" description="Navigate with the controls, arrow keys, or a swipe."></nx-heading>
+
+  <nx-carousel label="Workspace showcase" [slides]="hero" [slideTemplate]="heroSlide" [autoplay]="true" [interval]="7000"></nx-carousel>
+  <ng-template #heroSlide let-slide>
+    <article class="hero">
+      <div class="stack">
+        <h3 class="type-section">{{ slide.label }}</h3>
+        <p>{{ slide.description }}</p>
+      </div>
+      <img [src]="'assets/interactions/' + slide.image + '.svg'" [alt]="slide.alt" width="480" height="300">
+    </article>
+  </ng-template>
+
+  <div class="responsive-grid examples">
+    <article class="stack">
+      <h3 class="type-card">Announcements</h3>
+      <nx-carousel label="Announcements" [slides]="announcements" [slideTemplate]="announcement" [loop]="false"></nx-carousel>
+      <ng-template #announcement let-slide>
+        <div class="notice"><p class="type-label">{{ slide.label }}</p><p>{{ slide.description }}</p></div>
+      </ng-template>
+    </article>
+
+    <article class="stack">
+      <h3 class="type-card">Feature cards</h3>
+      <nx-carousel label="Workspace features" [slides]="features" [slideTemplate]="feature"></nx-carousel>
+      <ng-template #feature let-slide>
+        <nx-feature-card layout="split" [title]="slide.label" [description]="slide.description">
+          <img nxGraphic [src]="'assets/interactions/' + slide.image + '.svg'" width="120" height="75" alt="" loading="lazy">
+          <button nxAction nxButton size="sm" variant="outline" (click)="showFeature(slide.label)">Select feature</button>
+        </nx-feature-card>
+      </ng-template>
+      <p class="type-small result" role="status">{{ selectedFeature }}</p>
+    </article>
+
+    <article class="stack">
+      <h3 class="type-card">Fictional testimonials</h3>
+      <nx-carousel label="Fictional testimonials" [slides]="testimonials" [slideTemplate]="testimonial"></nx-carousel>
+      <ng-template #testimonial let-slide>
+        <nx-card elevation="flat">
+          <figure>
+            <blockquote>“{{ slide.description }}”</blockquote>
+            <figcaption class="type-caption">{{ slide.person }}</figcaption>
+          </figure>
+        </nx-card>
+      </ng-template>
+    </article>
+  </div>
+</section>

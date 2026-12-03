@@ -1,0 +1,29 @@
+:host {
+  display: block;
+  --network-grid: #c6cce8;
+  --network-ring: #a8a5df;
+  --network-link: #a099df;
+  --network-node: #f4f1ff;
+  --network-pulse: #467eab;
+  --network-lavender: #e5defa;
+  --network-cyan: #d5eef7;
+  --landing-glass: var(--surface);
+  --landing-edge: var(--border);
+}
+:host-context(html[data-theme='dark']) {
+  --network-grid: #2d365a;
+  --network-ring: #494887;
+  --network-link: #6364ad;
+  --network-node: #21234d;
+  --network-pulse: #67caea;
+  --network-lavender: #201e4b;
+  --network-cyan: #132e45;
+}
+.experience { position: relative; isolation: isolate; }
+.content { position: relative; z-index: 1; }
+@supports (background: color-mix(in srgb, white, transparent)) {
+  :host {
+    --landing-glass: color-mix(in srgb, var(--surface) 93%, transparent);
+    --landing-edge: color-mix(in srgb, var(--border) 78%, var(--primary));
+  }
+}

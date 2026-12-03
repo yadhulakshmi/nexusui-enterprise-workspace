@@ -1,0 +1,10 @@
+<nx-field #field="nxField" [controlId]="controlId" [label]="label" [required]="true" [error]="error">
+  <div class="input-row">
+    <input class="field-control" [id]="controlId" [type]="shown ? 'text' : type" [formControl]="control"
+      [attr.autocomplete]="autocomplete" [attr.aria-invalid]="error ? 'true' : null"
+      [attr.aria-describedby]="field.describedBy" required>
+    <button *ngIf="type === 'password'" nxButton size="sm" variant="outline"
+      [attr.aria-controls]="controlId" [label]="(shown ? 'Hide ' : 'Show ') + label.toLowerCase()"
+      (click)="shown = !shown">{{ shown ? 'Hide' : 'Show' }}</button>
+  </div>
+</nx-field>
